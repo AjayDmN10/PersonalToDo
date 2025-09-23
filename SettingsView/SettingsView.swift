@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Add this small helper struct to make the URL identifiable
+// This helper struct is for the share sheet feature
 struct ShareableURL: Identifiable {
     let id = UUID()
     let url: URL
@@ -10,23 +10,21 @@ struct SettingsView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @AppStorage("isLoggedIn") var isLoggedIn = false
 
-    // --- CHANGE 1: Use a single state variable for the sheet ---
+    // State for the share sheet
     @State private var shareableURL: ShareableURL?
+
+    // Connect to the same AppStorage variable to control the theme
+    @AppStorage("isDarkMode") private var isDarkMode = false
 
     var body: some View {
         NavigationView {
             VStack(spacing: 20) {
-                // ... (The rest of your UI cards for Account and Data Management)
-                // Account Section Card
+                // ... (Account Section Card remains the same)
                 VStack(alignment: .leading) {
                     Text("Account")
                         .font(.headline)
                         .padding([.top, .leading, .trailing])
-
-                    // Logout Button Row
-                    Button(action: {
-                        isLoggedIn = false
-                    }) {
+                    Button(action: { isLoggedIn = false }) {
                         HStack {
                             Label("Logout", systemImage: "rectangle.portrait.and.arrow.right")
                             Spacer()
@@ -43,17 +41,34 @@ struct SettingsView: View {
                 .cornerRadius(16)
                 .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
                 .padding(.horizontal)
+                
+                // --- APPEARANCE CARD (WITH THE FIX) ---
+                VStack(alignment: .leading) {
+                    Text("Appearance")
+                        .font(.headline)
+                        .padding([.top, .leading, .trailing])
 
-                // Data Management Card
+                    // THE FIX: Attach the animation directly to the binding.
+                    Toggle(isOn: $isDarkMode.animation(.easeInOut(duration: 0.5))) {
+                        Label("Dark Appearance", systemImage: "moon.fill")
+                    }
+                    .padding()
+                    .background(Color(.systemGray6))
+                    .cornerRadius(12)
+                    .padding([.leading, .trailing, .bottom])
+                }
+                .background(Color(.secondarySystemGroupedBackground))
+                .cornerRadius(16)
+                .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
+                .padding(.horizontal)
+
+
+                // ... (Data Management Card remains the same)
                 VStack(alignment: .leading) {
                     Text("Data Management")
                         .font(.headline)
                         .padding([.top, .leading, .trailing])
-
-                    // Export Data Button
-                    Button(action: {
-                        exportData()
-                    }) {
+                    Button(action: { exportData() }) {
                         HStack {
                             Label("Export Data", systemImage: "arrow.triangle.2.circlepath")
                             Spacer()
@@ -71,19 +86,18 @@ struct SettingsView: View {
                 .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
                 .padding(.horizontal)
 
-                Spacer()
+
+                Spacer() // Pushes the cards to the top
             }
             .padding(.top, 20)
             .navigationTitle("Settings")
             .background(Color(.systemBackground).ignoresSafeArea())
-            // --- CHANGE 2: Use the .sheet(item:) modifier ---
             .sheet(item: $shareableURL) { item in
                 ShareSheet(activityItems: [item.url])
             }
         }
     }
 
-    // --- CHANGE 3: Update the export function ---
     private func exportData() {
         let exporter = DataExporter()
         if let url = exporter.exportData(context: viewContext) {
