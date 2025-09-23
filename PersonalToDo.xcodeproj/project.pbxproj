@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		96184BF62E82F49600156638 /* DataExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96184BF52E82F47100156638 /* DataExporter.swift */; };
+		96184BF92E82F4C900156638 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96184BF82E82F4BA00156638 /* ShareSheet.swift */; };
 		9663910E2E80359900EDCCCF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9663910D2E80357A00EDCCCF /* LoginView.swift */; };
 		966391112E8035E600EDCCCF /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391102E8035CF00EDCCCF /* MainTabView.swift */; };
 		966391182E8036C400EDCCCF /* FinanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391172E8036B000EDCCCF /* FinanceView.swift */; };
@@ -38,6 +40,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		96184BF52E82F47100156638 /* DataExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataExporter.swift; sourceTree = "<group>"; };
+		96184BF82E82F4BA00156638 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 		966390D82E8026F800EDCCCF /* PersonalToDo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PersonalToDo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		966390EC2E8026F900EDCCCF /* PersonalToDoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PersonalToDoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		966390F62E8026F900EDCCCF /* PersonalToDoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PersonalToDoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -112,9 +116,27 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		96184BF42E82F46500156638 /* DataExporter */ = {
+			isa = PBXGroup;
+			children = (
+				96184BF52E82F47100156638 /* DataExporter.swift */,
+			);
+			path = DataExporter;
+			sourceTree = "<group>";
+		};
+		96184BF72E82F4AB00156638 /* Sharesheet */ = {
+			isa = PBXGroup;
+			children = (
+				96184BF82E82F4BA00156638 /* ShareSheet.swift */,
+			);
+			path = Sharesheet;
+			sourceTree = "<group>";
+		};
 		966390CF2E8026F800EDCCCF = {
 			isa = PBXGroup;
 			children = (
+				96184BF72E82F4AB00156638 /* Sharesheet */,
+				96184BF42E82F46500156638 /* DataExporter */,
 				96D00C242E8130D500E76D3D /* HomeView */,
 				96D00C222E8130B500E76D3D /* GreetingOverlay */,
 				9669EAB42E80801A00CF0CEC /* TaskEditorView */,
@@ -393,9 +415,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				96184BF62E82F49600156638 /* DataExporter.swift in Sources */,
 				9669EAAE2E807A2400CF0CEC /* NoteEditorView.swift in Sources */,
 				9669EAB12E807C5200CF0CEC /* Note+CoreDataProperties.swift in Sources */,
 				966391212E803ABF00EDCCCF /* Note+CoreDataClass.swift in Sources */,
+				96184BF92E82F4C900156638 /* ShareSheet.swift in Sources */,
 				966391182E8036C400EDCCCF /* FinanceView.swift in Sources */,
 				9669EAAA2E8078F100CF0CEC /* TransactionEditorView.swift in Sources */,
 				9663910E2E80359900EDCCCF /* LoginView.swift in Sources */,

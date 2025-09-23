@@ -1,11 +1,3 @@
-//
-//  DataExporter.swift
-//  PersonalToDo
-//
-//  Created by Ajay  Subash on 23/09/25.
-//
-
-
 import Foundation
 import CoreData
 
