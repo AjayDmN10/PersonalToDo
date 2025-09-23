@@ -34,6 +34,7 @@ struct TasksView: View {
                                 Text(task.title ?? "Untitled Task")
                                     .font(.body)
                                     .strikethrough(task.isCompleted, color: .black)
+                                    .foregroundColor(.primary)
                                 if let due = task.dueDate {
                                     Text(due, style: .date)
                                         .font(.caption)
@@ -44,9 +45,16 @@ struct TasksView: View {
                         }
                         .buttonStyle(PlainButtonStyle())
                     }
+                    .padding()
+                    .background(Color(.systemGray6))
+                    .cornerRadius(12)
+                    .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
                 }
                 .onDelete(perform: deleteTasks)
             }
+            .listStyle(.plain)
             .navigationTitle("Tasks")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
