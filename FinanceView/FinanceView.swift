@@ -1,3 +1,4 @@
+
 import SwiftUI
 import CoreData
 
@@ -33,32 +34,42 @@ struct FinanceView: View {
             VStack(spacing: 16) {
 
                 // Summary Card
-                HStack {
-                    VStack {
+                VStack(spacing: 16) {
+                    HStack {
+                        Image(systemName: "arrow.up.right.circle.fill")
+                            .foregroundColor(.green)
                         Text("Income")
-                            .font(.caption).foregroundColor(.secondary)
+                            .font(.headline)
+                        Spacer()
                         Text(String(format: "%.2f", totalIncome))
-                            .font(.headline).foregroundColor(.green)
+                            .font(.headline.bold())
                     }
-                    Spacer()
-                    VStack {
+                    HStack {
+                        Image(systemName: "arrow.down.left.circle.fill")
+                            .foregroundColor(.red)
                         Text("Expense")
-                            .font(.caption).foregroundColor(.secondary)
+                            .font(.headline)
+                        Spacer()
                         Text(String(format: "%.2f", totalExpense))
-                            .font(.headline).foregroundColor(.red)
+                            .font(.headline.bold())
                     }
-                    Spacer()
-                    VStack {
+                    Divider()
+                    HStack {
+                        Image(systemName: "equal.circle.fill")
+                            .foregroundColor(.blue)
                         Text("Balance")
-                            .font(.caption).foregroundColor(.secondary)
+                            .font(.headline)
+                        Spacer()
                         Text(String(format: "%.2f", balance))
-                            .font(.headline).foregroundColor(.blue)
+                            .font(.headline.bold())
                     }
                 }
                 .padding()
-                .frame(maxWidth: .infinity)
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color(.systemBackground)))
-                .shadow(radius: 2)
+                .background(Color(.systemBackground))
+                .cornerRadius(16)
+                .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
+                .padding(.horizontal)
+
 
                 // Transactions list
                 if transactions.isEmpty {
@@ -81,19 +92,23 @@ struct FinanceView: View {
                                 }
                                 Spacer()
                                 Text(formattedAmount(for: txn))
-                                    .font(.headline)
+                                    .font(.headline.bold())
                                     .foregroundColor((txn.type ?? "") == "Income" ? .green : .red)
                             }
-                            .padding(.vertical, 6)
+                            .padding()
+                            .background(Color(.systemGray6))
+                            .cornerRadius(12)
+                            .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2)
                         }
                         .onDelete(perform: deleteTransactions)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .listStyle(.insetGrouped)
+                    .listStyle(.plain)
                 }
 
                 Spacer()
             }
-            .padding()
             .navigationTitle("Finance")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
