@@ -1,16 +1,22 @@
 import SwiftUI
 
+// Add this small helper struct to make the URL identifiable
+struct ShareableURL: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
 struct SettingsView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @AppStorage("isLoggedIn") var isLoggedIn = false
 
-    // State for the share sheet
-    @State private var isShowingShareSheet = false
-    @State private var csvURL: URL?
+    // --- CHANGE 1: Use a single state variable for the sheet ---
+    @State private var shareableURL: ShareableURL?
 
     var body: some View {
         NavigationView {
             VStack(spacing: 20) {
+                // ... (The rest of your UI cards for Account and Data Management)
                 // Account Section Card
                 VStack(alignment: .leading) {
                     Text("Account")
@@ -65,25 +71,23 @@ struct SettingsView: View {
                 .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
                 .padding(.horizontal)
 
-                Spacer() // Pushes the cards to the top
+                Spacer()
             }
             .padding(.top, 20)
             .navigationTitle("Settings")
             .background(Color(.systemBackground).ignoresSafeArea())
-            .sheet(isPresented: $isShowingShareSheet) {
-                if let url = csvURL {
-                    ShareSheet(activityItems: [url])
-                }
+            // --- CHANGE 2: Use the .sheet(item:) modifier ---
+            .sheet(item: $shareableURL) { item in
+                ShareSheet(activityItems: [item.url])
             }
         }
     }
 
-    // Function to trigger the export
+    // --- CHANGE 3: Update the export function ---
     private func exportData() {
         let exporter = DataExporter()
         if let url = exporter.exportData(context: viewContext) {
-            self.csvURL = url
-            self.isShowingShareSheet = true
+            self.shareableURL = ShareableURL(url: url)
         }
     }
 }
