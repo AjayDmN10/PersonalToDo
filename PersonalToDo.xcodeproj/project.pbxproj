@@ -6,6 +6,20 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		9663910E2E80359900EDCCCF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9663910D2E80357A00EDCCCF /* LoginView.swift */; };
+		966391112E8035E600EDCCCF /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391102E8035CF00EDCCCF /* MainTabView.swift */; };
+		966391182E8036C400EDCCCF /* FinanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391172E8036B000EDCCCF /* FinanceView.swift */; };
+		966391192E8036CA00EDCCCF /* TaskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391152E80367900EDCCCF /* TaskView.swift */; };
+		9663911A2E8036D200EDCCCF /* NotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391132E80360200EDCCCF /* NotesView.swift */; };
+		9663911D2E80370E00EDCCCF /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9663911C2E80370200EDCCCF /* SettingsView.swift */; };
+		966391212E803ABF00EDCCCF /* Note+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391202E803A9B00EDCCCF /* Note+CoreDataClass.swift */; };
+		9669EAAA2E8078F100CF0CEC /* TransactionEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAA92E80782D00CF0CEC /* TransactionEditorView.swift */; };
+		9669EAAE2E807A2400CF0CEC /* NoteEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAAD2E807A1200CF0CEC /* NoteEditorView.swift */; };
+		9669EAB12E807C5200CF0CEC /* Note+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAB02E807C4400CF0CEC /* Note+CoreDataProperties.swift */; };
+		9669EAB62E80803800CF0CEC /* TaskEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAB52E80802600CF0CEC /* TaskEditorView.swift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		966390ED2E8026F900EDCCCF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -27,6 +41,19 @@
 		966390D82E8026F800EDCCCF /* PersonalToDo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PersonalToDo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		966390EC2E8026F900EDCCCF /* PersonalToDoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PersonalToDoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		966390F62E8026F900EDCCCF /* PersonalToDoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PersonalToDoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9663910D2E80357A00EDCCCF /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		966391102E8035CF00EDCCCF /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		966391132E80360200EDCCCF /* NotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesView.swift; sourceTree = "<group>"; };
+		966391152E80367900EDCCCF /* TaskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskView.swift; sourceTree = "<group>"; };
+		966391172E8036B000EDCCCF /* FinanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceView.swift; sourceTree = "<group>"; };
+		9663911C2E80370200EDCCCF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		966391202E803A9B00EDCCCF /* Note+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Note+CoreDataClass.swift"; sourceTree = "<group>"; };
+		9669EAA92E80782D00CF0CEC /* TransactionEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionEditorView.swift; sourceTree = "<group>"; };
+		9669EAAD2E807A1200CF0CEC /* NoteEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteEditorView.swift; sourceTree = "<group>"; };
+		9669EAB02E807C4400CF0CEC /* Note+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Note+CoreDataProperties.swift"; sourceTree = "<group>"; };
+		9669EAB52E80802600CF0CEC /* TaskEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEditorView.swift; sourceTree = "<group>"; };
+		96D00C232E8130C300E76D3D /* GreetingOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreetingOverlay.swift; sourceTree = "<group>"; };
+		96D00C252E8130E100E76D3D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -88,6 +115,19 @@
 		966390CF2E8026F800EDCCCF = {
 			isa = PBXGroup;
 			children = (
+				96D00C242E8130D500E76D3D /* HomeView */,
+				96D00C222E8130B500E76D3D /* GreetingOverlay */,
+				9669EAB42E80801A00CF0CEC /* TaskEditorView */,
+				9669EAAF2E807C3600CF0CEC /* Note+CoreDataProperties */,
+				9669EAAC2E807A0900CF0CEC /* NoteEditorView */,
+				9669EAA62E80781300CF0CEC /* TransactionEditorView */,
+				9663911F2E803A8B00EDCCCF /* Note+CoreDataClass */,
+				9663911B2E8036F900EDCCCF /* SettingsView */,
+				966391162E8036A400EDCCCF /* FinanceView */,
+				966391142E80366200EDCCCF /* TaskView */,
+				966391122E8035FB00EDCCCF /* NotesView */,
+				9663910F2E8035B500EDCCCF /* MainTabView */,
+				9663910A2E80355D00EDCCCF /* LoginView */,
 				966390DA2E8026F800EDCCCF /* PersonalToDo */,
 				966390EF2E8026F900EDCCCF /* PersonalToDoTests */,
 				966390F92E8026F900EDCCCF /* PersonalToDoUITests */,
@@ -103,6 +143,110 @@
 				966390F62E8026F900EDCCCF /* PersonalToDoUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		9663910A2E80355D00EDCCCF /* LoginView */ = {
+			isa = PBXGroup;
+			children = (
+				9663910D2E80357A00EDCCCF /* LoginView.swift */,
+			);
+			path = LoginView;
+			sourceTree = "<group>";
+		};
+		9663910F2E8035B500EDCCCF /* MainTabView */ = {
+			isa = PBXGroup;
+			children = (
+				966391102E8035CF00EDCCCF /* MainTabView.swift */,
+			);
+			path = MainTabView;
+			sourceTree = "<group>";
+		};
+		966391122E8035FB00EDCCCF /* NotesView */ = {
+			isa = PBXGroup;
+			children = (
+				966391132E80360200EDCCCF /* NotesView.swift */,
+			);
+			path = NotesView;
+			sourceTree = "<group>";
+		};
+		966391142E80366200EDCCCF /* TaskView */ = {
+			isa = PBXGroup;
+			children = (
+				966391152E80367900EDCCCF /* TaskView.swift */,
+			);
+			path = TaskView;
+			sourceTree = "<group>";
+		};
+		966391162E8036A400EDCCCF /* FinanceView */ = {
+			isa = PBXGroup;
+			children = (
+				966391172E8036B000EDCCCF /* FinanceView.swift */,
+			);
+			path = FinanceView;
+			sourceTree = "<group>";
+		};
+		9663911B2E8036F900EDCCCF /* SettingsView */ = {
+			isa = PBXGroup;
+			children = (
+				9663911C2E80370200EDCCCF /* SettingsView.swift */,
+			);
+			path = SettingsView;
+			sourceTree = "<group>";
+		};
+		9663911F2E803A8B00EDCCCF /* Note+CoreDataClass */ = {
+			isa = PBXGroup;
+			children = (
+				966391202E803A9B00EDCCCF /* Note+CoreDataClass.swift */,
+			);
+			path = "Note+CoreDataClass";
+			sourceTree = "<group>";
+		};
+		9669EAA62E80781300CF0CEC /* TransactionEditorView */ = {
+			isa = PBXGroup;
+			children = (
+				9669EAA92E80782D00CF0CEC /* TransactionEditorView.swift */,
+			);
+			path = TransactionEditorView;
+			sourceTree = "<group>";
+		};
+		9669EAAC2E807A0900CF0CEC /* NoteEditorView */ = {
+			isa = PBXGroup;
+			children = (
+				9669EAAD2E807A1200CF0CEC /* NoteEditorView.swift */,
+			);
+			path = NoteEditorView;
+			sourceTree = "<group>";
+		};
+		9669EAAF2E807C3600CF0CEC /* Note+CoreDataProperties */ = {
+			isa = PBXGroup;
+			children = (
+				9669EAB02E807C4400CF0CEC /* Note+CoreDataProperties.swift */,
+			);
+			path = "Note+CoreDataProperties";
+			sourceTree = "<group>";
+		};
+		9669EAB42E80801A00CF0CEC /* TaskEditorView */ = {
+			isa = PBXGroup;
+			children = (
+				9669EAB52E80802600CF0CEC /* TaskEditorView.swift */,
+			);
+			path = TaskEditorView;
+			sourceTree = "<group>";
+		};
+		96D00C222E8130B500E76D3D /* GreetingOverlay */ = {
+			isa = PBXGroup;
+			children = (
+				96D00C232E8130C300E76D3D /* GreetingOverlay.swift */,
+			);
+			path = GreetingOverlay;
+			sourceTree = "<group>";
+		};
+		96D00C242E8130D500E76D3D /* HomeView */ = {
+			isa = PBXGroup;
+			children = (
+				96D00C252E8130E100E76D3D /* HomeView.swift */,
+			);
+			path = HomeView;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -249,6 +393,17 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9669EAAE2E807A2400CF0CEC /* NoteEditorView.swift in Sources */,
+				9669EAB12E807C5200CF0CEC /* Note+CoreDataProperties.swift in Sources */,
+				966391212E803ABF00EDCCCF /* Note+CoreDataClass.swift in Sources */,
+				966391182E8036C400EDCCCF /* FinanceView.swift in Sources */,
+				9669EAAA2E8078F100CF0CEC /* TransactionEditorView.swift in Sources */,
+				9663910E2E80359900EDCCCF /* LoginView.swift in Sources */,
+				9669EAB62E80803800CF0CEC /* TaskEditorView.swift in Sources */,
+				9663911D2E80370E00EDCCCF /* SettingsView.swift in Sources */,
+				966391112E8035E600EDCCCF /* MainTabView.swift in Sources */,
+				966391192E8036CA00EDCCCF /* TaskView.swift in Sources */,
+				9663911A2E8036D200EDCCCF /* NotesView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -288,17 +443,21 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PersonalToDo/PersonalToDo.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2938USW9XF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PersonalToDo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DayTracker;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "\"PersonalToDo uses Face ID to securely log you in.\"";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -306,6 +465,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aj.PersonalToDo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -322,17 +482,21 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PersonalToDo/PersonalToDo.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2938USW9XF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PersonalToDo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DayTracker;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "\"PersonalToDo uses Face ID to securely log you in.\"";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -340,6 +504,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aj.PersonalToDo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -403,7 +568,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -461,7 +626,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;

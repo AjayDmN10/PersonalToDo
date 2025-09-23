@@ -1,21 +1,31 @@
-//
-//  PersonalToDoApp.swift
-//  PersonalToDo
-//
-//  Created by Ajay  Subash on 21/09/25.
-//
-
 import SwiftUI
 import CoreData
 
 @main
 struct PersonalToDoApp: App {
     let persistenceController = PersistenceController.shared
+    @AppStorage("isLoggedIn") var isLoggedIn = false
+    
+    
+    init() {
+        NotificationCenter.default.addObserver(
+            forName: UIScene.didDisconnectNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            // Write directly to UserDefaults instead of capturing self
+            UserDefaults.standard.set(false, forKey: "isLoggedIn")
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+            if isLoggedIn {
+                ContentView()
+                    .environment(\.managedObjectContext, persistenceController.container.viewContext)
+            } else {
+                LoginView()
+            }
         }
     }
 }
