@@ -11,99 +11,136 @@ struct LoginView: View {
     
     // Greeting animation state
     @State private var showGreeting = false
-    @State private var moveToHeader = false
+    @State private var greetingOpacity: Double = 0.0 // Controls the greeting fade
+    @State private var formOpacity: Double = 1.0 // Controls the login form fade
     @Namespace private var animationNamespace
 
     var body: some View {
         ZStack {
-            VStack(spacing: 40) {
-                Text("Welcome!")
-                    .font(.largeTitle)
-                    .bold()
+            // Main Content
+            VStack(spacing: 20) {
+                
+                // --- HEADER ---
+                Text("Welcome Back!")
+                    .font(.largeTitle.bold())
+                    .padding(.bottom, 20)
 
-                TextField("Username", text: $username)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .padding(.horizontal)
-
-                SecureField("Password", text: $password)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .padding(.horizontal)
-
-                Button("Login") {
-                    if username == "Admin" && password == "1234" {
-                        triggerLoginSuccess()
-                    } else {
-                        showError = true
-                    }
+                // --- USERNAME FIELD ---
+                HStack {
+                    Image(systemName: "person.fill")
+                        .foregroundColor(.secondary)
+                    TextField("Username", text: $username)
+                        .textInputAutocapitalization(.never)
+                        .disableAutocorrection(true)
                 }
                 .padding()
-                .background(Color.blue)
-                .foregroundColor(.white)
-                .cornerRadius(10)
+                .background(Color(.secondarySystemBackground))
+                .clipShape(Capsule())
 
-                Button("Use FaceID") {
-                    authenticate()
+                // --- PASSWORD FIELD ---
+                HStack {
+                    Image(systemName: "lock.fill")
+                        .foregroundColor(.secondary)
+                    SecureField("Password", text: $password)
                 }
+                .padding()
+                .background(Color(.secondarySystemBackground))
+                .clipShape(Capsule())
+
+                // --- LOGIN AND FACE ID BUTTONS ---
+                HStack {
+                    // Face ID Button
+                    Button(action: authenticate) {
+                        Image(systemName: "faceid")
+                            .font(.title)
+                            .padding()
+                            .background(Color(.secondarySystemBackground))
+                            .clipShape(Circle())
+                    }
+                    
+                    Spacer()
+                    
+                    // New Login Arrow Button
+                    Button(action: handleLogin) {
+                        Image(systemName: "arrow.right")
+                            .font(.title.bold())
+                            .foregroundColor(.white)
+                            .padding()
+                            .background(Color.blue)
+                            .clipShape(Circle())
+                            .shadow(radius: 5)
+                    }
+                }
+                .padding(.top)
+
             }
+            .padding(30)
+            .opacity(formOpacity) // Apply opacity to the login form
             .alert(isPresented: $showError) {
                 Alert(
                     title: Text("Invalid Credentials"),
-                    message: Text("Try Again"),
-                    dismissButton: .default(Text("Ok"))
+                    message: Text("Please try again."),
+                    dismissButton: .default(Text("OK"))
                 )
             }
+            .allowsHitTesting(!showGreeting) // Disable interaction behind the overlay
 
-            // Greeting overlay with blur + fade
+            // Greeting overlay
             if showGreeting {
                 ZStack {
-                    // Subtle blurred background
-                    Color.black.opacity(0.001) // Needed to host background blur
-                        .background(.ultraThinMaterial) // iOS system blur
+                    Color.black.opacity(0.001)
+                        .background(.ultraThinMaterial)
                         .ignoresSafeArea()
-                        .transition(.opacity)
-
+                    
                     VStack {
-                        if moveToHeader {
-                            HStack {
-                                Text("👋 Hello, \(username.isEmpty ? "User" : username)!")
-                                    .font(.headline)
-                                    .matchedGeometryEffect(id: "greeting", in: animationNamespace)
-                                Spacer()
-                            }
-                            .padding()
-                        } else {
-                            Spacer()
-                            Text("👋 Hello, \(username.isEmpty ? "User" : username)!")
+                        if !username.isEmpty {
+                            Text("👋 Hello, \(username)!")
                                 .font(.largeTitle.bold())
                                 .matchedGeometryEffect(id: "greeting", in: animationNamespace)
-                            Spacer()
                         }
                     }
                 }
+                .opacity(greetingOpacity) // Control visibility with opacity
                 .onAppear {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                        withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
-                            moveToHeader = false
+                    // Use a Task for the full animation sequence
+                    Task {
+                        // 1. Animate fade-in of greeting
+                        withAnimation(.easeInOut(duration: 0.5)) {
+                            greetingOpacity = 1.0
                         }
-                    }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                        withAnimation {
-                            showGreeting = false
-                            storedUsername = username
-                            isLoggedIn = true
+                        
+                        // 2. Wait 1 second
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
+                        
+                        // 3. Animate fade-out of BOTH the greeting and the form
+                        withAnimation(.easeInOut(duration: 0.5)) {
+                            greetingOpacity = 0.0
+                            formOpacity = 0.0 // Fade out the form
                         }
+                        
+                        // 4. Wait for the fade-out to finish
+                        try? await Task.sleep(nanoseconds: 500_000_000)
+                        
+                        // 5. Now, log the user in
+                        storedUsername = username
+                        isLoggedIn = true
                     }
                 }
             }
         }
     }
 
-    // MARK: - Helpers
-    private func triggerLoginSuccess() {
-        withAnimation(.spring()) {
-            showGreeting = true
-            moveToHeader = false
+    // MARK: - Helper Functions
+    private func handleLogin() {
+        if username == "Admin" && password == "1234" {
+            triggerLoginSuccess()
+        } else {
+            showError = true
         }
+    }
+    
+    private func triggerLoginSuccess() {
+        showGreeting = true
     }
 
     private func authenticate() {
@@ -114,6 +151,7 @@ struct LoginView: View {
             context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { success, _ in
                 DispatchQueue.main.async {
                     if success {
+                        self.username = "User"
                         triggerLoginSuccess()
                     }
                 }
