@@ -28,7 +28,7 @@ struct SettingsView: View {
                     }
                     .padding([.leading, .trailing, .bottom])
                 }
-                .background(Color(.systemBackground))
+                .background(Color(.secondarySystemGroupedBackground))
                 .cornerRadius(16)
                 .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
                 .padding(.horizontal)
@@ -37,7 +37,7 @@ struct SettingsView: View {
             }
             .padding(.top, 20) // Add some space from the navigation title
             .navigationTitle("Settings")
-            .background(Color(.systemGroupedBackground).ignoresSafeArea()) // Set a background color for the whole view
+            .background(Color(.systemBackground).ignoresSafeArea()) // Set a consistent background color
         }
     }
 }
