@@ -1,6 +1,6 @@
+import Foundation
 import SwiftUI
 
-// This enum defines the different priority levels
 enum TaskPriority: Int16, CaseIterable, Identifiable {
     case low = 0
     case medium = 1
@@ -8,7 +8,6 @@ enum TaskPriority: Int16, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    // This provides the display name for each priority
     var title: String {
         switch self {
         case .low:
@@ -20,15 +19,23 @@ enum TaskPriority: Int16, CaseIterable, Identifiable {
         }
     }
 
-    // This provides the color for the UI indicator
     var color: Color {
         switch self {
         case .low:
-            return .blue
+            return .gray
         case .medium:
             return .orange
         case .high:
             return .red
         }
+    }
+    
+    // The view for the priority indicator
+    @ViewBuilder
+    var indicator: some View {
+        Rectangle()
+            .fill(color)
+            .frame(width: 5, height: 30)
+            .cornerRadius(2.5)
     }
 }

@@ -28,93 +28,62 @@ struct FinanceView: View {
 
     var body: some View {
         NavigationView {
-            VStack(spacing: 16) {
-                // Summary Card
-                VStack(spacing: 16) {
-                    HStack {
-                        Image(systemName: "arrow.up.right.circle.fill")
-                            .foregroundColor(.green)
-                        Text("Income")
-                            .font(.headline)
-                        Spacer()
-                        Text(String(format: "%.2f", totalIncome))
-                            .font(.headline.bold())
-                    }
-                    HStack {
-                        Image(systemName: "arrow.down.left.circle.fill")
-                            .foregroundColor(.red)
-                        Text("Expense")
-                            .font(.headline)
-                        Spacer()
-                        Text(String(format: "%.2f", totalExpense))
-                            .font(.headline.bold())
-                    }
-                    Divider()
-                    HStack {
-                        Image(systemName: "equal.circle.fill")
-                            .foregroundColor(.blue)
-                        Text("Balance")
-                            .font(.headline)
-                        Spacer()
-                        Text(String(format: "%.2f", balance))
-                            .font(.headline.bold())
-                    }
-                }
-                .padding()
-                .background(Color(.secondarySystemGroupedBackground))
-                .cornerRadius(16)
-                .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
-                .padding(.horizontal)
-
+            VStack {
                 if transactions.isEmpty {
-                    Spacer()
-                    Text("No Transactions Yet")
-                        .foregroundColor(.secondary)
-                    Spacer()
+                    // --- NEW EMPTY STATE VIEW ---
+                    VStack(spacing: 0) { // Wrap in VStack to keep summary card
+                        summaryCard.padding(.bottom)
+                        EmptyStateView(
+                            systemImageName: "dollarsign.circle.fill",
+                            title: "No Transactions Yet",
+                            message: "Tap the + button to add your first income or expense entry."
+                        )
+                    }
                 } else {
                     List {
-                        ForEach(transactions) { txn in
-                            HStack(spacing: 15) {
-                                if txn.type == "Expense", let category = TransactionCategory(rawValue: txn.category ?? "") {
-                                    Image(systemName: category.systemImageName)
-                                        .font(.title2)
-                                        .foregroundColor(.accentColor)
-                                        .frame(width: 30)
-                                } else {
-                                    Image(systemName: "arrow.up.right.circle.fill")
-                                        .font(.title2)
-                                        .foregroundColor(.green)
-                                        .frame(width: 30)
-                                }
-                                
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(txn.title ?? "Untitled")
-                                        .font(.headline)
-                                    if let transactionDate = txn.date {
-                                        Text(transactionDate, format: .dateTime.day().month().hour().minute())
-                                           .font(.caption)
-                                           .foregroundColor(.secondary)
+                        // Using a Section to keep the summary card at the top
+                        Section(header: summaryCard.listRowInsets(EdgeInsets())) {
+                             ForEach(transactions) { txn in
+                                HStack(spacing: 15) {
+                                    if txn.type == "Expense", let category = TransactionCategory(rawValue: txn.category ?? "") {
+                                        Image(systemName: category.systemImageName)
+                                            .font(.title2)
+                                            .foregroundColor(.accentColor)
+                                            .frame(width: 30)
+                                    } else {
+                                        Image(systemName: "arrow.up.right.circle.fill")
+                                            .font(.title2)
+                                            .foregroundColor(.green)
+                                            .frame(width: 30)
                                     }
+                                    
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(txn.title ?? "Untitled")
+                                            .font(.headline)
+                                        if let transactionDate = txn.date {
+                                            Text(transactionDate, format: .dateTime.day().month().hour().minute())
+                                               .font(.caption)
+                                               .foregroundColor(.secondary)
+                                        }
+                                    }
+                                    Spacer()
+                                    Text(formattedAmount(for: txn))
+                                        .font(.headline.bold())
+                                        .foregroundColor((txn.type ?? "") == "Income" ? .green : .red)
                                 }
-                                Spacer()
-                                Text(formattedAmount(for: txn))
-                                    .font(.headline.bold())
-                                    .foregroundColor((txn.type ?? "") == "Income" ? .green : .red)
+                                .padding()
+                                .background(Color(.systemGray6))
+                                .cornerRadius(12)
+                                .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2)
                             }
-                            .padding()
-                            .background(Color(.systemGray6))
-                            .cornerRadius(12)
-                            .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2)
+                            .onDelete(perform: deleteTransactions)
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
                         }
-                        .onDelete(perform: deleteTransactions)
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
                     }
                     .listStyle(.plain)
                 }
-                Spacer()
             }
-            .background(Color(.systemBackground).ignoresSafeArea())
             .navigationTitle("Finance")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -143,6 +112,46 @@ struct FinanceView: View {
             }
         }
     }
+    
+    // Extracted Summary Card into its own view for reusability
+    var summaryCard: some View {
+        VStack(spacing: 16) {
+            HStack {
+                Image(systemName: "arrow.up.right.circle.fill")
+                    .foregroundColor(.green)
+                Text("Income")
+                    .font(.headline)
+                Spacer()
+                Text(String(format: "%.2f", totalIncome))
+                    .font(.headline.bold())
+            }
+            HStack {
+                Image(systemName: "arrow.down.left.circle.fill")
+                    .foregroundColor(.red)
+                Text("Expense")
+                    .font(.headline)
+                Spacer()
+                Text(String(format: "%.2f", totalExpense))
+                    .font(.headline.bold())
+            }
+            Divider()
+            HStack {
+                Image(systemName: "equal.circle.fill")
+                    .foregroundColor(.blue)
+                Text("Balance")
+                    .font(.headline)
+                Spacer()
+                Text(String(format: "%.2f", balance))
+                    .font(.headline.bold())
+            }
+        }
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground))
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
+        .padding(.horizontal)
+        .padding(.top)
+    }
 
     private func formattedAmount(for txn: Transaction) -> String {
         let sign = (txn.type ?? "") == "Income" ? "+" : "-"
@@ -162,7 +171,7 @@ struct FinanceView: View {
     }
 }
 
-// --- THIS IS THE MISSING CODE THAT IS NOW RESTORED ---
+// AddTransactionView and Preview remain the same
 struct AddTransactionView: View {
     enum AddResult {
         case success
@@ -245,7 +254,6 @@ struct AddTransactionView: View {
         do {
             try viewContext.save()
             completion(.success)
-            dismiss()
         } catch {
             viewContext.rollback()
             completion(.failure(error))
