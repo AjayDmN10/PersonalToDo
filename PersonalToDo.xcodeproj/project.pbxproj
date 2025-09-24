@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9608F61F2E8415640017FE92 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D00C252E8130E100E76D3D /* HomeView.swift */; };
 		96184BF62E82F49600156638 /* DataExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96184BF52E82F47100156638 /* DataExporter.swift */; };
 		96184BF92E82F4C900156638 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96184BF82E82F4BA00156638 /* ShareSheet.swift */; };
 		9663910E2E80359900EDCCCF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9663910D2E80357A00EDCCCF /* LoginView.swift */; };
@@ -418,6 +419,7 @@
 				96184BF62E82F49600156638 /* DataExporter.swift in Sources */,
 				9669EAAE2E807A2400CF0CEC /* NoteEditorView.swift in Sources */,
 				9669EAB12E807C5200CF0CEC /* Note+CoreDataProperties.swift in Sources */,
+				9608F61F2E8415640017FE92 /* HomeView.swift in Sources */,
 				966391212E803ABF00EDCCCF /* Note+CoreDataClass.swift in Sources */,
 				96184BF92E82F4C900156638 /* ShareSheet.swift in Sources */,
 				966391182E8036C400EDCCCF /* FinanceView.swift in Sources */,
