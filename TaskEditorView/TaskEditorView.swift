@@ -10,12 +10,20 @@ struct TaskEditorView: View {
     @State private var title: String = ""
     @State private var dueDate: Date = Date()
     @State private var hasDueDate: Bool = false
+    @State private var priority: TaskPriority = .medium // New state for priority
 
     var body: some View {
         NavigationView {
             Form {
                 Section(header: Text("Task Details")) {
                     TextField("Title", text: $title)
+                    
+                    // New Priority Picker
+                    Picker("Priority", selection: $priority) {
+                        ForEach(TaskPriority.allCases) { priority in
+                            Text(priority.title).tag(priority)
+                        }
+                    }
 
                     Toggle("Set Due Date", isOn: $hasDueDate.animation())
                     if hasDueDate {
@@ -36,6 +44,8 @@ struct TaskEditorView: View {
             .onAppear {
                 if let existingTask = task {
                     title = existingTask.title ?? ""
+                    // Load existing priority, defaulting to medium if not set
+                    priority = TaskPriority(rawValue: existingTask.priority) ?? .medium
                     if let existingDate = existingTask.dueDate {
                         dueDate = existingDate
                         hasDueDate = true
@@ -52,6 +62,7 @@ struct TaskEditorView: View {
         }
         task?.title = title.trimmingCharacters(in: .whitespaces)
         task?.dueDate = hasDueDate ? dueDate : nil
+        task?.priority = priority.rawValue // Save the selected priority
 
         do {
             try viewContext.save()
