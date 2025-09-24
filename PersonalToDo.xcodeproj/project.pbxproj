@@ -17,6 +17,11 @@
 		9663911A2E8036D200EDCCCF /* NotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391132E80360200EDCCCF /* NotesView.swift */; };
 		9663911D2E80370E00EDCCCF /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9663911C2E80370200EDCCCF /* SettingsView.swift */; };
 		966391212E803ABF00EDCCCF /* Note+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391202E803A9B00EDCCCF /* Note+CoreDataClass.swift */; };
+		9669841F2E84564800311596 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966984142E84564800311596 /* EmptyStateView.swift */; };
+		966984202E84564800311596 /* HapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966984152E84564800311596 /* HapticManager.swift */; };
+		966984242E84564800311596 /* TaskPriority.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669841B2E84564800311596 /* TaskPriority.swift */; };
+		966984252E84564800311596 /* TransactionCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669841C2E84564800311596 /* TransactionCategory.swift */; };
+		9669842F2E845C0500311596 /* MonthlyDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669842E2E845C0500311596 /* MonthlyDetailView.swift */; };
 		9669EAAA2E8078F100CF0CEC /* TransactionEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAA92E80782D00CF0CEC /* TransactionEditorView.swift */; };
 		9669EAAE2E807A2400CF0CEC /* NoteEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAAD2E807A1200CF0CEC /* NoteEditorView.swift */; };
 		9669EAB12E807C5200CF0CEC /* Note+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAB02E807C4400CF0CEC /* Note+CoreDataProperties.swift */; };
@@ -53,6 +58,11 @@
 		966391172E8036B000EDCCCF /* FinanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceView.swift; sourceTree = "<group>"; };
 		9663911C2E80370200EDCCCF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		966391202E803A9B00EDCCCF /* Note+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Note+CoreDataClass.swift"; sourceTree = "<group>"; };
+		966984142E84564800311596 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
+		966984152E84564800311596 /* HapticManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticManager.swift; sourceTree = "<group>"; };
+		9669841B2E84564800311596 /* TaskPriority.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskPriority.swift; sourceTree = "<group>"; };
+		9669841C2E84564800311596 /* TransactionCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionCategory.swift; sourceTree = "<group>"; };
+		9669842E2E845C0500311596 /* MonthlyDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthlyDetailView.swift; sourceTree = "<group>"; };
 		9669EAA92E80782D00CF0CEC /* TransactionEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionEditorView.swift; sourceTree = "<group>"; };
 		9669EAAD2E807A1200CF0CEC /* NoteEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteEditorView.swift; sourceTree = "<group>"; };
 		9669EAB02E807C4400CF0CEC /* Note+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Note+CoreDataProperties.swift"; sourceTree = "<group>"; };
@@ -136,6 +146,11 @@
 		966390CF2E8026F800EDCCCF = {
 			isa = PBXGroup;
 			children = (
+				966984342E845E6700311596 /* TransactionCategory */,
+				966984332E845E4600311596 /* MontlyDetailView */,
+				966984322E845DFF00311596 /* TaskPriority */,
+				966984312E845DF100311596 /* HapticManager */,
+				966984302E845DD300311596 /* EmptyStateView */,
 				96184BF72E82F4AB00156638 /* Sharesheet */,
 				96184BF42E82F46500156638 /* DataExporter */,
 				96D00C242E8130D500E76D3D /* HomeView */,
@@ -222,6 +237,46 @@
 				966391202E803A9B00EDCCCF /* Note+CoreDataClass.swift */,
 			);
 			path = "Note+CoreDataClass";
+			sourceTree = "<group>";
+		};
+		966984302E845DD300311596 /* EmptyStateView */ = {
+			isa = PBXGroup;
+			children = (
+				966984142E84564800311596 /* EmptyStateView.swift */,
+			);
+			path = EmptyStateView;
+			sourceTree = "<group>";
+		};
+		966984312E845DF100311596 /* HapticManager */ = {
+			isa = PBXGroup;
+			children = (
+				966984152E84564800311596 /* HapticManager.swift */,
+			);
+			path = HapticManager;
+			sourceTree = "<group>";
+		};
+		966984322E845DFF00311596 /* TaskPriority */ = {
+			isa = PBXGroup;
+			children = (
+				9669841B2E84564800311596 /* TaskPriority.swift */,
+			);
+			path = TaskPriority;
+			sourceTree = "<group>";
+		};
+		966984332E845E4600311596 /* MontlyDetailView */ = {
+			isa = PBXGroup;
+			children = (
+				9669842E2E845C0500311596 /* MonthlyDetailView.swift */,
+			);
+			path = MontlyDetailView;
+			sourceTree = "<group>";
+		};
+		966984342E845E6700311596 /* TransactionCategory */ = {
+			isa = PBXGroup;
+			children = (
+				9669841C2E84564800311596 /* TransactionCategory.swift */,
+			);
+			path = TransactionCategory;
 			sourceTree = "<group>";
 		};
 		9669EAA62E80781300CF0CEC /* TransactionEditorView */ = {
@@ -419,10 +474,15 @@
 				96184BF62E82F49600156638 /* DataExporter.swift in Sources */,
 				9669EAAE2E807A2400CF0CEC /* NoteEditorView.swift in Sources */,
 				9669EAB12E807C5200CF0CEC /* Note+CoreDataProperties.swift in Sources */,
+				9669842F2E845C0500311596 /* MonthlyDetailView.swift in Sources */,
 				9608F61F2E8415640017FE92 /* HomeView.swift in Sources */,
 				966391212E803ABF00EDCCCF /* Note+CoreDataClass.swift in Sources */,
 				96184BF92E82F4C900156638 /* ShareSheet.swift in Sources */,
 				966391182E8036C400EDCCCF /* FinanceView.swift in Sources */,
+				9669841F2E84564800311596 /* EmptyStateView.swift in Sources */,
+				966984202E84564800311596 /* HapticManager.swift in Sources */,
+				966984242E84564800311596 /* TaskPriority.swift in Sources */,
+				966984252E84564800311596 /* TransactionCategory.swift in Sources */,
 				9669EAAA2E8078F100CF0CEC /* TransactionEditorView.swift in Sources */,
 				9663910E2E80359900EDCCCF /* LoginView.swift in Sources */,
 				9669EAB62E80803800CF0CEC /* TaskEditorView.swift in Sources */,

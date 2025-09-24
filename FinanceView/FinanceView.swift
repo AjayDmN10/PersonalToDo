@@ -5,83 +5,97 @@ struct FinanceView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
     @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(key: "date", ascending: false)],
+        sortDescriptors: [NSSortDescriptor(keyPath: \Transaction.date, ascending: false)],
         animation: .default
     )
     private var transactions: FetchedResults<Transaction>
 
+    @State private var searchText = ""
     @State private var showingAddTransaction = false
     @State private var showErrorAlert = false
     @State private var errorMessage = ""
 
-    private var totalIncome: Double {
-        transactions.filter { ($0.type ?? "") == "Income" }.map { $0.amount }.reduce(0, +)
+    // --- COMPUTED PROPERTIES ---
+    var filteredTransactions: [Transaction] {
+        if searchText.isEmpty {
+            return Array(transactions)
+        } else {
+            return transactions.filter {
+                $0.title?.localizedCaseInsensitiveContains(searchText) ?? false ||
+                $0.category?.localizedCaseInsensitiveContains(searchText) ?? false
+            }
+        }
     }
 
-    private var totalExpense: Double {
-        transactions.filter { ($0.type ?? "") == "Expense" }.map { $0.amount }.reduce(0, +)
+    var monthlyTransactions: [Transaction] {
+        let calendar = Calendar.current
+        let currentMonth = calendar.component(.month, from: Date())
+        let currentYear = calendar.component(.year, from: Date())
+        return transactions.filter {
+            guard let date = $0.date else { return false }
+            let month = calendar.component(.month, from: date)
+            let year = calendar.component(.year, from: date)
+            return month == currentMonth && year == currentYear
+        }
     }
-
-    private var balance: Double {
-        totalIncome - totalExpense
+    
+    private var monthlyIncome: Double {
+        monthlyTransactions.filter { $0.type == "Income" }.reduce(0, { $0 + $1.amount })
     }
-
+    private var monthlyExpense: Double {
+        monthlyTransactions.filter { $0.type == "Expense" }.reduce(0, { $0 + $1.amount })
+    }
+    
+    // --- VIEW BODY ---
     var body: some View {
         NavigationView {
-            VStack {
-                if transactions.isEmpty {
-                    // --- NEW EMPTY STATE VIEW ---
-                    VStack(spacing: 0) { // Wrap in VStack to keep summary card
-                        summaryCard.padding(.bottom)
-                        EmptyStateView(
-                            systemImageName: "dollarsign.circle.fill",
-                            title: "No Transactions Yet",
-                            message: "Tap the + button to add your first income or expense entry."
-                        )
-                    }
-                } else {
-                    List {
-                        // Using a Section to keep the summary card at the top
-                        Section(header: summaryCard.listRowInsets(EdgeInsets())) {
-                             ForEach(transactions) { txn in
-                                HStack(spacing: 15) {
-                                    if txn.type == "Expense", let category = TransactionCategory(rawValue: txn.category ?? "") {
-                                        Image(systemName: category.systemImageName)
-                                            .font(.title2)
-                                            .foregroundColor(.accentColor)
-                                            .frame(width: 30)
-                                    } else {
-                                        Image(systemName: "arrow.up.right.circle.fill")
-                                            .font(.title2)
-                                            .foregroundColor(.green)
-                                            .frame(width: 30)
-                                    }
-                                    
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(txn.title ?? "Untitled")
-                                            .font(.headline)
-                                        if let transactionDate = txn.date {
-                                            Text(transactionDate, format: .dateTime.day().month().hour().minute())
-                                               .font(.caption)
-                                               .foregroundColor(.secondary)
-                                        }
-                                    }
-                                    Spacer()
-                                    Text(formattedAmount(for: txn))
-                                        .font(.headline.bold())
-                                        .foregroundColor((txn.type ?? "") == "Income" ? .green : .red)
-                                }
-                                .padding()
-                                .background(Color(.systemGray6))
-                                .cornerRadius(12)
-                                .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2)
+            VStack(spacing: 0) {
+                // --- INTERACTIVE MONTHLY SUMMARY CARD ---
+                VStack(spacing: 12) {
+                    HStack {
+                        Text("This Month's Summary")
+                            .font(.headline)
+                        Spacer()
+                        // --- NEW DETAILS BUTTON ---
+                        NavigationLink(destination: MonthlyDetailView(monthlyTransactions: monthlyTransactions)) {
+                            HStack(spacing: 4) {
+                                Text("Details")
+                                Image(systemName: "chevron.right.circle.fill")
                             }
-                            .onDelete(perform: deleteTransactions)
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
+                            .font(.subheadline)
                         }
                     }
-                    .listStyle(.plain)
+                    
+                    HStack {
+                        StatView(title: "Income", amount: monthlyIncome, color: .green)
+                        StatView(title: "Expense", amount: monthlyExpense, color: .red)
+                        StatView(title: "Balance", amount: monthlyIncome - monthlyExpense, color: .blue)
+                    }
+                }
+                .padding()
+                .background(Color(.secondarySystemGroupedBackground))
+                .cornerRadius(20)
+                .shadow(color: .black.opacity(0.1), radius: 10)
+                .padding()
+
+                // --- TRANSACTION LIST ---
+                if transactions.isEmpty {
+                    EmptyStateView(
+                        systemImageName: "dollarsign.arrow.circlepath",
+                        title: "No Transactions Yet",
+                        message: "Tap the + button to add your first income or expense."
+                    )
+                } else {
+                    List {
+                        Section(header: Text(searchText.isEmpty ? "All Transactions" : "Search Results")) {
+                            ForEach(filteredTransactions) { txn in
+                                TransactionRowView(transaction: txn)
+                            }
+                            .onDelete(perform: deleteTransactions)
+                        }
+                    }
+                    .listStyle(.insetGrouped)
+                    .searchable(text: $searchText, prompt: "Search by Title or Category")
                 }
             }
             .navigationTitle("Finance")
@@ -113,65 +127,76 @@ struct FinanceView: View {
         }
     }
     
-    // Extracted Summary Card into its own view for reusability
-    var summaryCard: some View {
-        VStack(spacing: 16) {
-            HStack {
-                Image(systemName: "arrow.up.right.circle.fill")
-                    .foregroundColor(.green)
-                Text("Income")
-                    .font(.headline)
-                Spacer()
-                Text(String(format: "%.2f", totalIncome))
-                    .font(.headline.bold())
-            }
-            HStack {
-                Image(systemName: "arrow.down.left.circle.fill")
-                    .foregroundColor(.red)
-                Text("Expense")
-                    .font(.headline)
-                Spacer()
-                Text(String(format: "%.2f", totalExpense))
-                    .font(.headline.bold())
-            }
-            Divider()
-            HStack {
-                Image(systemName: "equal.circle.fill")
-                    .foregroundColor(.blue)
-                Text("Balance")
-                    .font(.headline)
-                Spacer()
-                Text(String(format: "%.2f", balance))
-                    .font(.headline.bold())
-            }
-        }
-        .padding()
-        .background(Color(.secondarySystemGroupedBackground))
-        .cornerRadius(16)
-        .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
-        .padding(.horizontal)
-        .padding(.top)
-    }
-
-    private func formattedAmount(for txn: Transaction) -> String {
-        let sign = (txn.type ?? "") == "Income" ? "+" : "-"
-        return "\(sign)\(String(format: "%.2f", txn.amount))"
-    }
-
     private func deleteTransactions(offsets: IndexSet) {
+        let transactionsToDelete = offsets.map { filteredTransactions[$0] }
         withAnimation {
-            offsets.map { transactions[$0] }.forEach(viewContext.delete)
-            saveContext()
+            transactionsToDelete.forEach(viewContext.delete)
+            do { try viewContext.save() } catch { print(error.localizedDescription) }
         }
-    }
-
-    private func saveContext() {
-        do { try viewContext.save() }
-        catch { print("FinanceView save error: \(error)") }
     }
 }
 
-// AddTransactionView and Preview remain the same
+// --- HELPER VIEWS ---
+
+struct StatView: View {
+    let title: String
+    let amount: Double
+    let color: Color
+
+    var body: some View {
+        VStack {
+            Text(title)
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Text(String(format: "$%.2f", amount))
+                .font(.title3.bold())
+                .foregroundColor(color)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+struct TransactionRowView: View {
+    let transaction: Transaction
+
+    var body: some View {
+        HStack(spacing: 15) {
+            if transaction.type == "Expense", let category = TransactionCategory(rawValue: transaction.category ?? "") {
+                Image(systemName: category.systemImageName)
+                    .font(.title2)
+                    .foregroundColor(.accentColor)
+                    .frame(width: 30)
+            } else {
+                Image(systemName: "arrow.up.right.circle.fill")
+                    .font(.title2)
+                    .foregroundColor(.green)
+                    .frame(width: 30)
+            }
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(transaction.title ?? "Untitled")
+                    .font(.headline)
+                if let date = transaction.date {
+                    Text(date, format: .dateTime.day().month().hour().minute())
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+            Spacer()
+            Text(formattedAmount(for: transaction))
+                .font(.headline.bold())
+                .foregroundColor(transaction.type == "Income" ? .green : .red)
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func formattedAmount(for txn: Transaction) -> String {
+        let sign = txn.type == "Income" ? "+" : "-"
+        return "\(sign)$\(String(format: "%.2f", txn.amount))"
+    }
+}
+
+// --- ADD TRANSACTION VIEW ---
 struct AddTransactionView: View {
     enum AddResult {
         case success
@@ -254,6 +279,7 @@ struct AddTransactionView: View {
         do {
             try viewContext.save()
             completion(.success)
+            dismiss()
         } catch {
             viewContext.rollback()
             completion(.failure(error))
@@ -261,6 +287,7 @@ struct AddTransactionView: View {
     }
 }
 
+// --- PREVIEW PROVIDER ---
 #if DEBUG
 struct FinanceView_Previews: PreviewProvider {
     static var previews: some View {
