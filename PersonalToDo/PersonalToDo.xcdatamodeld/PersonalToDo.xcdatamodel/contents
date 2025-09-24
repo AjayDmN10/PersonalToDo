@@ -4,6 +4,7 @@
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
     </entity>
     <entity name="Note" representedClassName="Note" syncable="YES">
+        <attribute name="category" optional="YES" attributeType="String" defaultValueString="Other"/>
         <attribute name="content" optional="YES" attributeType="String"/>
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="title" optional="YES" attributeType="String"/>
