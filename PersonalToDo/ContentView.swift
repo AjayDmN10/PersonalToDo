@@ -40,6 +40,9 @@ struct ContentView: View {
                         .scaleEffect(selectedTab == tab ? bounceScale : 1.0)
                         .frame(width: 44, height: 44)
                         .onTapGesture {
+                            // --- HAPTIC FEEDBACK ADDED HERE ---
+                            HapticManager.instance.impact(style: .light)
+                            
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                                 selectedTab = tab
                                 bounceScale = 1.3

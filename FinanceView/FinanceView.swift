@@ -14,7 +14,6 @@ struct FinanceView: View {
     @State private var showErrorAlert = false
     @State private var errorMessage = ""
 
-    // MARK: - Summary
     private var totalIncome: Double {
         transactions.filter { ($0.type ?? "") == "Income" }.map { $0.amount }.reduce(0, +)
     }
@@ -30,7 +29,6 @@ struct FinanceView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 16) {
-
                 // Summary Card
                 VStack(spacing: 16) {
                     HStack {
@@ -68,8 +66,6 @@ struct FinanceView: View {
                 .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
                 .padding(.horizontal)
 
-
-                // Transactions list
                 if transactions.isEmpty {
                     Spacer()
                     Text("No Transactions Yet")
@@ -78,15 +74,26 @@ struct FinanceView: View {
                 } else {
                     List {
                         ForEach(transactions) { txn in
-                            HStack {
+                            HStack(spacing: 15) {
+                                if txn.type == "Expense", let category = TransactionCategory(rawValue: txn.category ?? "") {
+                                    Image(systemName: category.systemImageName)
+                                        .font(.title2)
+                                        .foregroundColor(.accentColor)
+                                        .frame(width: 30)
+                                } else {
+                                    Image(systemName: "arrow.up.right.circle.fill")
+                                        .font(.title2)
+                                        .foregroundColor(.green)
+                                        .frame(width: 30)
+                                }
+                                
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(txn.title ?? "Untitled")
                                         .font(.headline)
-                                    // --- THIS IS THE UPDATED LINE ---
-                                    if let date = txn.date {
-                                        Text(date, format: .dateTime.day().month().hour().minute())
-                                            .font(.caption)
-                                            .foregroundColor(.secondary)
+                                    if let transactionDate = txn.date {
+                                        Text(transactionDate, format: .dateTime.day().month().hour().minute())
+                                           .font(.caption)
+                                           .foregroundColor(.secondary)
                                     }
                                 }
                                 Spacer()
@@ -105,14 +112,14 @@ struct FinanceView: View {
                     }
                     .listStyle(.plain)
                 }
-
                 Spacer()
             }
-            .background(Color(.systemBackground).ignoresSafeArea()) // Set a consistent background color
+            .background(Color(.systemBackground).ignoresSafeArea())
             .navigationTitle("Finance")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
+                        HapticManager.instance.impact(style: .medium)
                         showingAddTransaction = true
                     }) {
                         Image(systemName: "plus")
@@ -137,7 +144,6 @@ struct FinanceView: View {
         }
     }
 
-    // MARK: - Helpers (code remains the same)
     private func formattedAmount(for txn: Transaction) -> String {
         let sign = (txn.type ?? "") == "Income" ? "+" : "-"
         return "\(sign)\(String(format: "%.2f", txn.amount))"
@@ -152,21 +158,17 @@ struct FinanceView: View {
 
     private func saveContext() {
         do { try viewContext.save() }
-        catch {
-            print("FinanceView save error: \(error)")
-        }
+        catch { print("FinanceView save error: \(error)") }
     }
 }
 
-
-// MARK: - AddTransactionView (in same file so compiler finds it)
+// --- THIS IS THE MISSING CODE THAT IS NOW RESTORED ---
 struct AddTransactionView: View {
     enum AddResult {
         case success
         case failure(Error)
     }
 
-    // Completion handler to notify parent when done (or error)
     var completion: (AddResult) -> Void
 
     @Environment(\.managedObjectContext) private var viewContext
@@ -176,6 +178,7 @@ struct AddTransactionView: View {
     @State private var amountText: String = ""
     @State private var type: String = "Expense"
     @State private var date: Date = Date()
+    @State private var category: TransactionCategory = .other
     @State private var showValidationAlert = false
     @State private var validationMessage = ""
 
@@ -191,21 +194,23 @@ struct AddTransactionView: View {
                     Picker("Type", selection: $type) {
                         ForEach(types, id: \.self) { t in Text(t) }
                     }
+                    .pickerStyle(.segmented)
+
+                    if type == "Expense" {
+                        Picker("Category", selection: $category) {
+                            ForEach(TransactionCategory.allCases) { cat in
+                                Text(cat.rawValue).tag(cat)
+                            }
+                        }
+                    }
+                    
                     DatePicker("Date", selection: $date, displayedComponents: [.date, .hourAndMinute])
                 }
             }
             .navigationTitle("Add Transaction")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        saveTransaction()
-                    }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { saveTransaction() } }
             }
             .alert(isPresented: $showValidationAlert) {
                 Alert(title: Text("Validation"), message: Text(validationMessage), dismissButton: .default(Text("OK")))
@@ -221,7 +226,6 @@ struct AddTransactionView: View {
             return
         }
 
-        // Accept both "12.34" and "12,34" by normalizing
         let normalized = amountText.replacingOccurrences(of: ",", with: ".")
         guard let amt = Double(normalized) else {
             validationMessage = "Please enter a valid number for amount."
@@ -234,6 +238,9 @@ struct AddTransactionView: View {
         txn.amount = amt
         txn.type = type
         txn.date = date
+        if type == "Expense" {
+            txn.category = category.rawValue
+        }
 
         do {
             try viewContext.save()
@@ -246,8 +253,6 @@ struct AddTransactionView: View {
     }
 }
 
-
-// MARK: - Preview
 #if DEBUG
 struct FinanceView_Previews: PreviewProvider {
     static var previews: some View {
