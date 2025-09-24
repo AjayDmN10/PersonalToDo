@@ -1,11 +1,9 @@
-
 import SwiftUI
 import CoreData
 
 struct FinanceView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
-    // Use string-keyed NSSortDescriptor to avoid any keypath inference issues
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(key: "date", ascending: false)],
         animation: .default
@@ -65,7 +63,7 @@ struct FinanceView: View {
                     }
                 }
                 .padding()
-                .background(Color(.systemBackground))
+                .background(Color(.secondarySystemGroupedBackground))
                 .cornerRadius(16)
                 .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
                 .padding(.horizontal)
@@ -84,8 +82,9 @@ struct FinanceView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(txn.title ?? "Untitled")
                                         .font(.headline)
+                                    // --- THIS IS THE UPDATED LINE ---
                                     if let date = txn.date {
-                                        Text(date, style: .date)
+                                        Text(date, format: .dateTime.day().month().hour().minute())
                                             .font(.caption)
                                             .foregroundColor(.secondary)
                                     }
@@ -109,6 +108,7 @@ struct FinanceView: View {
 
                 Spacer()
             }
+            .background(Color(.systemBackground).ignoresSafeArea()) // Set a consistent background color
             .navigationTitle("Finance")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -137,7 +137,7 @@ struct FinanceView: View {
         }
     }
 
-    // MARK: - Helpers
+    // MARK: - Helpers (code remains the same)
     private func formattedAmount(for txn: Transaction) -> String {
         let sign = (txn.type ?? "") == "Income" ? "+" : "-"
         return "\(sign)\(String(format: "%.2f", txn.amount))"
