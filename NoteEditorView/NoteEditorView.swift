@@ -42,6 +42,7 @@ struct NoteEditorView: View {
         n.timestamp = n.timestamp ?? Date()
         do {
             try viewContext.save()
+            HapticManager.instance.notification(type: .success) // Haptic feedback for save
             dismiss()
         } catch {
             viewContext.rollback()
@@ -49,4 +50,3 @@ struct NoteEditorView: View {
         }
     }
 }
-
