@@ -2,170 +2,172 @@ import SwiftUI
 import CoreData
 
 struct HomeView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-    @AppStorage("username") private var username: String = "User"
-    
-    // Binding to allow this view to change the selected tab in ContentView
+    @AppStorage("username") private var storedUsername = ""
     @Binding var selectedTab: ContentView.Tab
 
-    // --- UPDATED FETCH REQUEST FOR TASKS ---
-    // Fetches incomplete tasks that are due today or in the past
+    // Fetch requests for dashboard data
     @FetchRequest(
         entity: TaskItem.entity(),
+        // Only tasks that are NOT completed AND are due today or in the past
         sortDescriptors: [NSSortDescriptor(keyPath: \TaskItem.priority, ascending: false)],
         predicate: NSPredicate(format: "isCompleted == NO AND (dueDate <= %@ OR dueDate == NIL)", Date() as NSDate),
-        animation: .default)
+        animation: .default
+    )
     private var tasks: FetchedResults<TaskItem>
 
     @FetchRequest(
         entity: Transaction.entity(),
-        sortDescriptors: []
-    ) private var transactions: FetchedResults<Transaction>
-    
+        sortDescriptors: [NSSortDescriptor(keyPath: \Transaction.date, ascending: false)]
+    )
+    private var transactions: FetchedResults<Transaction>
+
     @FetchRequest(
         entity: Note.entity(),
         sortDescriptors: [NSSortDescriptor(keyPath: \Note.timestamp, ascending: false)]
-    ) private var notes: FetchedResults<Note>
-
+    )
+    private var notes: FetchedResults<Note>
+    
+    // --- Computed Properties for the dashboard ---
+    
+    private var greeting: String {
+        let hour = Calendar.current.component(.hour, from: Date())
+        switch hour {
+        case 6..<12: return "Good Morning"
+        case 12..<18: return "Good Afternoon"
+        default: return "Good Evening"
+        }
+    }
+    
+    private var greetingEmoji: String {
+        let hour = Calendar.current.component(.hour, from: Date())
+        switch hour {
+        case 6..<12: return "☀️"
+        case 12..<18: return "🌤️"
+        default: return "🌙"
+        }
+    }
+    
     private var balance: Double {
         let income = transactions.filter { $0.type == "Income" }.reduce(0) { $0 + $1.amount }
         let expense = transactions.filter { $0.type == "Expense" }.reduce(0) { $0 + $1.amount }
         return income - expense
     }
-
-    // --- UPDATED GREETING LOGIC ---
-    private var greeting: (text: String, icon: String) {
-        let hour = Calendar.current.component(.hour, from: Date())
-        switch hour {
-        case 6..<12: return ("Good Morning", "sun.max.fill")
-        case 12..<18: return ("Good Afternoon", "cloud.sun.fill")
-        default: return ("Good Evening", "moon.stars.fill")
-        }
+    
+    private var recentNote: Note? {
+        notes.first
     }
 
+    // --- VIEW BODY ---
+    
     var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 25) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 25) {
+                
+                // --- Greeting Header ---
+                HStack {
+                    Text("\(greetingEmoji) \(greeting),")
+                    Text(storedUsername.isEmpty ? "User" : storedUsername)
+                        .bold()
+                }
+                .font(.system(.largeTitle, design: .rounded))
+                .padding(.horizontal)
+
+                // --- Dashboard Grid ---
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 20) {
                     
-                    // --- AESTHETIC GREETING HEADER ---
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(greeting.text)
-                                .font(.title2)
+                    // Financial Summary Card
+                    DashboardCard(
+                        title: "Balance",
+                        iconName: "dollarsign.circle.fill",
+                        iconColor: .green,
+                        onTap: { selectedTab = .finance }
+                    ) {
+                        Text(String(format: "$%.2f", balance))
+                            .font(.system(.title, design: .rounded).bold())
+                            .foregroundColor(.primary)
+                    }
+
+                    // Tasks Card
+                    DashboardCard(
+                        title: "Priorities",
+                        iconName: "checkmark.circle.fill",
+                        iconColor: .blue,
+                        onTap: { selectedTab = .tasks }
+                    ) {
+                        if tasks.isEmpty {
+                            Text("All caught up!")
+                                .font(.subheadline)
                                 .foregroundColor(.secondary)
-                            Text(username + "!")
-                                .font(.title.bold())
+                        } else {
+                            Text("\(tasks.count) pending")
+                                .font(.system(.title, design: .rounded).bold())
+                                .foregroundColor(.primary)
                         }
-                        Spacer()
-                        Image(systemName: greeting.icon)
-                            .font(.largeTitle)
-                            .foregroundColor(.accentColor)
                     }
-                    .padding(.horizontal)
+                }
+                .padding(.horizontal)
 
-                    // --- FINANCE SUMMARY CARD (Button) ---
-                    Button(action: { selectedTab = .finance }) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Image(systemName: "chart.pie.fill")
-                                Text("Financial Summary")
-                                    .font(.headline)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                            }
-                            Text(String(format: "$%.2f", balance))
-                                .font(.system(size: 36, weight: .bold, design: .rounded))
-                                .foregroundColor(balance >= 0 ? .green : .red)
-                            Text("Current Balance")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        .foregroundColor(.primary) // Ensure text color is correct
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemGroupedBackground))
-                        .cornerRadius(20)
-                        .shadow(color: .black.opacity(0.1), radius: 10)
-                        .padding(.horizontal)
+                // Recent Note Card (Full Width)
+                DashboardCard(
+                    title: "Recent Note",
+                    iconName: "note.text",
+                    iconColor: .orange,
+                    onTap: { selectedTab = .notes }
+                ) {
+                    if let note = recentNote {
+                        Text(note.title ?? "Untitled Note")
+                            .font(.headline)
+                            .lineLimit(1)
+                        Text(note.content ?? "")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .lineLimit(2)
+                    } else {
+                        Text("No recent notes.")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
                     }
+                }
+                .padding(.horizontal)
 
-                    // --- TASKS SUMMARY CARD (Button) ---
-                    Button(action: { selectedTab = .tasks }) {
-                        VStack(alignment: .leading) {
-                            HStack {
-                                Image(systemName: "list.bullet.clipboard.fill")
-                                Text("Today's Priorities")
-                                    .font(.headline)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                            }
-                            .padding([.top, .horizontal])
+            }
+            .padding(.top, 20)
+        }
+        .background(Color(.systemGroupedBackground).ignoresSafeArea())
+    }
+}
 
-                            if tasks.isEmpty {
-                                Text("You're all caught up!")
-                                    .foregroundColor(.secondary)
-                                    .padding()
-                            } else {
-                                ForEach(tasks.prefix(3)) { task in
-                                    HStack {
-                                        TaskPriority(rawValue: task.priority)?.indicator
-                                        Text(task.title ?? "Untitled")
-                                        Spacer()
-                                    }
-                                    .padding(.vertical, 8)
-                                }
-                                .padding(.horizontal)
-                            }
-                        }
-                        .foregroundColor(.primary)
-                        .background(Color(.secondarySystemGroupedBackground))
-                        .cornerRadius(20)
-                        .shadow(color: .black.opacity(0.1), radius: 10)
-                        .padding(.horizontal)
-                    }
-                    
-                    // --- RECENT NOTE CARD (Button) ---
-                    Button(action: { selectedTab = .notes }) {
-                         VStack(alignment: .leading) {
-                            HStack {
-                                Image(systemName: "note.text")
-                                Text("Recent Note")
-                                    .font(.headline)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                            }
-                            .padding([.top, .horizontal])
-                            
-                            if let recentNote = notes.first {
-                                Text(recentNote.title ?? "Untitled Note")
-                                    .font(.body.weight(.semibold))
-                                    .padding(.horizontal)
-                                Text(recentNote.content ?? "")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(2)
-                                    .padding([.horizontal, .bottom])
-                            } else {
-                                 Text("No recent notes.")
-                                    .foregroundColor(.secondary)
-                                    .padding()
-                            }
-                        }
-                        .foregroundColor(.primary)
-                        .background(Color(.secondarySystemGroupedBackground))
-                        .cornerRadius(20)
-                        .shadow(color: .black.opacity(0.1), radius: 10)
-                        .padding(.horizontal)
-                    }
 
+// --- Reusable Dashboard Card View ---
+struct DashboardCard<Content: View>: View {
+    let title: String
+    let iconName: String
+    let iconColor: Color
+    let onTap: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Button(action: {
+            HapticManager.instance.impact(style: .light)
+            onTap()
+        }) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Image(systemName: iconName)
+                        .foregroundColor(iconColor)
+                    Text(title)
+                        .font(.headline)
                     Spacer()
                 }
-                .padding(.top)
+                
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Dashboard")
-            .navigationBarHidden(true)
+            .padding()
+            .background(Color(.secondarySystemGroupedBackground))
+            .cornerRadius(20)
+            .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
         }
+        .buttonStyle(.plain)
     }
 }
