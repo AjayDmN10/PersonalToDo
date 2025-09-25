@@ -5,27 +5,18 @@ import CoreData
 struct PersonalToDoApp: App {
     let persistenceController = PersistenceController.shared
     @AppStorage("isLoggedIn") var isLoggedIn = false
-    
-    // AppStorage to save the user's theme choice.
     @AppStorage("isDarkMode") private var isDarkMode = false
     
+    // Access the scenePhase environment variable to detect when the app becomes active
+    @Environment(\.scenePhase) var scenePhase
+    
     init() {
-        // This observer logs the user out if the app scene is disconnected.
-        NotificationCenter.default.addObserver(
-            forName: UIScene.didDisconnectNotification,
-            object: nil,
-            queue: .main
-        ) { _ in
-            UserDefaults.standard.set(false, forKey: "isLoggedIn")
-        }
-        
-        // Request notification permission on app launch
+        // Request notification permission as soon as the app initializes
         NotificationManager.instance.requestAuthorization()
     }
 
     var body: some Scene {
         WindowGroup {
-            // Use a Group to apply modifiers to both views
             Group {
                 if isLoggedIn {
                     ContentView()
@@ -36,6 +27,13 @@ struct PersonalToDoApp: App {
             }
             // Apply the theme to whatever view is currently shown
             .preferredColorScheme(isDarkMode ? .dark : .light)
+        }
+        // Add a modifier to watch for scene changes
+        .onChange(of: scenePhase) { newPhase in
+            if newPhase == .active {
+                // When the user opens the app, clear the notification badge
+                NotificationManager.instance.clearBadge()
+            }
         }
     }
 }

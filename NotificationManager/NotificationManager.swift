@@ -25,9 +25,8 @@ class NotificationManager {
         content.title = "Task Reminder!"
         content.subtitle = taskTitle
         content.sound = .default
-        content.badge = 1
+        content.badge = 1 // This sets the badge when the notification arrives
         
-        // Trigger the notification at the specified due date
         let trigger = UNCalendarNotificationTrigger(
             dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: dueDate),
             repeats: false
@@ -47,5 +46,17 @@ class NotificationManager {
         guard let taskId = task.id else { return }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [taskId.uuidString])
         print("Notification cancelled for task: \(task.title ?? "N/A")")
+    }
+    
+    // --- NEW FUNCTION TO CLEAR THE BADGE ---
+    func clearBadge() {
+        // Asynchronously set the badge count to 0
+        UNUserNotificationCenter.current().setBadgeCount(0) { error in
+            if let error = error {
+                print("Error clearing badge: \(error)")
+            } else {
+                print("Badge cleared successfully.")
+            }
+        }
     }
 }
