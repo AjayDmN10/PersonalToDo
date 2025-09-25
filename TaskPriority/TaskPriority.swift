@@ -1,41 +1,27 @@
-import Foundation
 import SwiftUI
 
+// The rawValue is now Int16, matching the Core Data model exactly.
 enum TaskPriority: Int16, CaseIterable, Identifiable {
-    case low = 0
+    case high = 0
     case medium = 1
-    case high = 2
+    case low = 2
 
-    var id: Self { self }
+    // The id must now also be Int16
+    var id: Int16 { self.rawValue }
 
-    var title: String {
+    var displayName: String {
         switch self {
-        case .low:
-            return "Low"
-        case .medium:
-            return "Medium"
-        case .high:
-            return "High"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .low:
-            return .gray
-        case .medium:
-            return .orange
-        case .high:
-            return .red
+        case .high: return "High"
+        case .medium: return "Medium"
+        case .low: return "Low"
         }
     }
     
-    // The view for the priority indicator
-    @ViewBuilder
-    var indicator: some View {
-        Rectangle()
-            .fill(color)
-            .frame(width: 5, height: 30)
-            .cornerRadius(2.5)
+    var color: Color {
+        switch self {
+        case .high: return .red
+        case .medium: return .orange
+        case .low: return .blue
+        }
     }
 }

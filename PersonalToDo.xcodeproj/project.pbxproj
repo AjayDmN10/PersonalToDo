@@ -28,6 +28,9 @@
 		9669EAAE2E807A2400CF0CEC /* NoteEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAAD2E807A1200CF0CEC /* NoteEditorView.swift */; };
 		9669EAB12E807C5200CF0CEC /* Note+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAB02E807C4400CF0CEC /* Note+CoreDataProperties.swift */; };
 		9669EAB62E80803800CF0CEC /* TaskEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9669EAB52E80802600CF0CEC /* TaskEditorView.swift */; };
+		96D25F572E85563400CAAB89 /* TaskItem+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D25F542E8552F600CAAB89 /* TaskItem+CoreDataProperties.swift */; };
+		96D25F582E85563900CAAB89 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D25F562E85532D00CAAB89 /* NotificationManager.swift */; };
+		96D25F5B2E85582A00CAAB89 /* TaskItem+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D25F5A2E8557D900CAAB89 /* TaskItem+CoreDataClass.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +76,9 @@
 		9669EAB52E80802600CF0CEC /* TaskEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEditorView.swift; sourceTree = "<group>"; };
 		96D00C232E8130C300E76D3D /* GreetingOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreetingOverlay.swift; sourceTree = "<group>"; };
 		96D00C252E8130E100E76D3D /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		96D25F542E8552F600CAAB89 /* TaskItem+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaskItem+CoreDataProperties.swift"; sourceTree = "<group>"; };
+		96D25F562E85532D00CAAB89 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+		96D25F5A2E8557D900CAAB89 /* TaskItem+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TaskItem+CoreDataClass.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -150,6 +156,9 @@
 		966390CF2E8026F800EDCCCF = {
 			isa = PBXGroup;
 			children = (
+				96D25F592E8557C800CAAB89 /* TaskItem+CoreDataClass */,
+				96D25F552E85532000CAAB89 /* NotificationManager */,
+				96D25F532E8552D900CAAB89 /* TaskItem+CoreDataProperties */,
 				966984382E846D1900311596 /* NoteCategoryListView */,
 				966984352E846C7E00311596 /* NoteCategory */,
 				966984342E845E6700311596 /* TransactionCategory */,
@@ -349,6 +358,30 @@
 			path = HomeView;
 			sourceTree = "<group>";
 		};
+		96D25F532E8552D900CAAB89 /* TaskItem+CoreDataProperties */ = {
+			isa = PBXGroup;
+			children = (
+				96D25F542E8552F600CAAB89 /* TaskItem+CoreDataProperties.swift */,
+			);
+			path = "TaskItem+CoreDataProperties";
+			sourceTree = "<group>";
+		};
+		96D25F552E85532000CAAB89 /* NotificationManager */ = {
+			isa = PBXGroup;
+			children = (
+				96D25F562E85532D00CAAB89 /* NotificationManager.swift */,
+			);
+			path = NotificationManager;
+			sourceTree = "<group>";
+		};
+		96D25F592E8557C800CAAB89 /* TaskItem+CoreDataClass */ = {
+			isa = PBXGroup;
+			children = (
+				96D25F5A2E8557D900CAAB89 /* TaskItem+CoreDataClass.swift */,
+			);
+			path = "TaskItem+CoreDataClass";
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -502,12 +535,15 @@
 				96184BF92E82F4C900156638 /* ShareSheet.swift in Sources */,
 				966391182E8036C400EDCCCF /* FinanceView.swift in Sources */,
 				966984372E846C9800311596 /* NoteCategory.swift in Sources */,
+				96D25F572E85563400CAAB89 /* TaskItem+CoreDataProperties.swift in Sources */,
 				9669841F2E84564800311596 /* EmptyStateView.swift in Sources */,
 				966984202E84564800311596 /* HapticManager.swift in Sources */,
+				96D25F582E85563900CAAB89 /* NotificationManager.swift in Sources */,
 				9669843A2E846D4000311596 /* NoteCategoryListView.swift in Sources */,
 				966984242E84564800311596 /* TaskPriority.swift in Sources */,
 				966984252E84564800311596 /* TransactionCategory.swift in Sources */,
 				9669EAAA2E8078F100CF0CEC /* TransactionEditorView.swift in Sources */,
+				96D25F5B2E85582A00CAAB89 /* TaskItem+CoreDataClass.swift in Sources */,
 				9663910E2E80359900EDCCCF /* LoginView.swift in Sources */,
 				9669EAB62E80803800CF0CEC /* TaskEditorView.swift in Sources */,
 				9663911D2E80370E00EDCCCF /* SettingsView.swift in Sources */,

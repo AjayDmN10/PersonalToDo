@@ -48,7 +48,6 @@ struct TasksView: View {
                 guard let dueDate = $0.dueDate else { return false }
                 return calendar.isDateInTomorrow(dueDate)
             }
-        // --- THIS SECTION IS NOW FIXED ---
         case .nextSevenDays:
             // The range should start from the day AFTER tomorrow.
             guard let dayAfterTomorrow = calendar.date(byAdding: .day, value: 2, to: startOfToday),
@@ -132,7 +131,11 @@ struct TasksView: View {
     private func deleteTasks(from collection: [TaskItem], at offsets: IndexSet) {
         HapticManager.instance.impact(style: .light)
         withAnimation {
-            offsets.map { collection[$0] }.forEach(viewContext.delete)
+            offsets.map { collection[$0] }.forEach { task in
+                // Cancel the notification before deleting the task
+                NotificationManager.instance.cancelNotification(for: task)
+                viewContext.delete(task)
+            }
             saveContext()
         }
     }
@@ -140,6 +143,12 @@ struct TasksView: View {
     private func toggleComplete(_ task: TaskItem) {
         HapticManager.instance.impact(style: .light)
         task.isCompleted.toggle()
+        
+        // If a task is marked complete, cancel its notification
+        if task.isCompleted {
+            NotificationManager.instance.cancelNotification(for: task)
+        }
+        
         saveContext()
     }
 

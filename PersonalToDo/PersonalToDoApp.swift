@@ -10,6 +10,7 @@ struct PersonalToDoApp: App {
     @AppStorage("isDarkMode") private var isDarkMode = false
     
     init() {
+        // This observer logs the user out if the app scene is disconnected.
         NotificationCenter.default.addObserver(
             forName: UIScene.didDisconnectNotification,
             object: nil,
@@ -17,20 +18,24 @@ struct PersonalToDoApp: App {
         ) { _ in
             UserDefaults.standard.set(false, forKey: "isLoggedIn")
         }
+        
+        // Request notification permission on app launch
+        NotificationManager.instance.requestAuthorization()
     }
 
     var body: some Scene {
         WindowGroup {
-            if isLoggedIn {
-                ContentView()
-                    .environment(\.managedObjectContext, persistenceController.container.viewContext)
-                    // Apply the selected color scheme (NO animation modifier here)
-                    .preferredColorScheme(isDarkMode ? .dark : .light)
-            } else {
-                LoginView()
-                    // Also apply the theme to the LoginView (NO animation modifier here)
-                    .preferredColorScheme(isDarkMode ? .dark : .light)
+            // Use a Group to apply modifiers to both views
+            Group {
+                if isLoggedIn {
+                    ContentView()
+                        .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                } else {
+                    LoginView()
+                }
             }
+            // Apply the theme to whatever view is currently shown
+            .preferredColorScheme(isDarkMode ? .dark : .light)
         }
     }
 }
