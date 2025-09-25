@@ -3,13 +3,9 @@ import SwiftUI
 struct ContentView: View {
     @AppStorage("username") private var storedUsername = ""
     
-    // The selectedTab is the source of truth for the entire view
     @State private var selectedTab: Tab = .home
-    
-    // Create an instance of our UndoManager
     @StateObject private var undoManager = UndoManager()
     
-    // Enum for tabs with the filled icons you prefer
     enum Tab: String, CaseIterable {
         case home = "house.fill"
         case notes = "note.text"
@@ -37,26 +33,36 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Your preferred Custom Floating Tab Bar
-            CustomTabBar(selectedTab: $selectedTab)
-                .padding(.horizontal)
-                .padding(.bottom, 8)
-            
-            // --- UNDO TOAST OVERLAY ---
-            if undoManager.isShowingToast {
-                UndoToastView(isShowing: $undoManager.isShowingToast) {
-                    undoManager.undo()
+            // --- NEW TRANSITIONING BOTTOM BAR ---
+            // This container will seamlessly switch between the tab bar and the undo toast
+            ZStack {
+                if undoManager.isShowingToast {
+                    UndoToastView(isShowing: $undoManager.isShowingToast) {
+                        undoManager.undo()
+                    }
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .bottom).combined(with: .opacity),
+                        removal: .move(edge: .bottom).combined(with: .opacity))
+                    )
+                } else {
+                    CustomTabBar(selectedTab: $selectedTab)
+                        .transition(.asymmetric(
+                            insertion: .move(edge: .bottom).combined(with: .opacity),
+                            removal: .move(edge: .bottom).combined(with: .opacity))
+                        )
                 }
             }
+            .padding(.horizontal)
+            .padding(.bottom, 8)
+            .animation(.easeInOut(duration: 0.3), value: undoManager.isShowingToast)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        // Make the UndoManager available to all child views
         .environmentObject(undoManager)
     }
 }
 
 
-// --- The Custom Tab Bar View from the file you provided ---
+// The CustomTabBar view remains the same
 struct CustomTabBar: View {
     @Binding var selectedTab: ContentView.Tab
     @Namespace private var animationNamespace
@@ -66,7 +72,6 @@ struct CustomTabBar: View {
             ForEach(ContentView.Tab.allCases, id: \.self) { tab in
                 Button(action: {
                     HapticManager.instance.impact(style: .light)
-                    // Animate the change
                     withAnimation(.easeInOut(duration: 0.2)) {
                         selectedTab = tab
                     }
@@ -76,7 +81,6 @@ struct CustomTabBar: View {
                             .font(.title2)
                             .frame(maxWidth: .infinity)
                         
-                        // The animated dot indicator
                         if selectedTab == tab {
                             Circle()
                                 .frame(width: 6, height: 6)

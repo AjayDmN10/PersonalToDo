@@ -1,11 +1,3 @@
-//
-//  UndoToastView.swift
-//  PersonalToDo
-//
-//  Created by Ajay  Subash on 25/09/25.
-//
-
-
 import SwiftUI
 
 struct UndoToastView: View {
@@ -15,45 +7,40 @@ struct UndoToastView: View {
     @State private var timerWidth: CGFloat = 0
     
     var body: some View {
-        VStack {
-            Spacer() // Pushes the toast to the bottom
+        HStack {
+            Text("Item Deleted")
+                .font(.headline)
             
-            HStack {
-                Text("Item Deleted")
-                    .font(.headline)
-                
-                Spacer()
-                
-                Button(action: {
-                    undoAction()
-                    isShowing = false
-                }) {
-                    Text("Undo")
-                        .bold()
-                }
+            Spacer()
+            
+            Button(action: {
+                // Immediately stop the timer and perform the undo action
+                self.timerWidth = 0 // Stop timer animation
+                undoAction()
+                isShowing = false
+            }) {
+                Text("Undo")
+                    .bold()
+                    .foregroundColor(.blue)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 15)
-            .background(
-                ZStack(alignment: .leading) {
-                    // Background of the toast
-                    Capsule().fill(.ultraThinMaterial)
-                    
-                    // Countdown timer bar
-                    Capsule()
-                        .fill(Color.white.opacity(0.5))
-                        .frame(width: timerWidth)
-                }
-            )
-            .clipShape(Capsule())
-            .shadow(radius: 10)
-            .padding()
-            .transition(.move(edge: .bottom).combined(with: .opacity))
-            .onAppear {
-                // Animate the timer bar over 5 seconds
-                withAnimation(.linear(duration: 5.0)) {
-                    timerWidth = .infinity // This will fill the capsule
-                }
+        }
+        .padding() // Match the padding inside the tab bar
+        .background(
+            ZStack(alignment: .leading) {
+                Capsule().fill(.ultraThinMaterial)
+                
+                // Countdown timer bar, now inside the main background
+                Capsule()
+                    .fill(Color.gray.opacity(0.3))
+                    .frame(width: timerWidth)
+            }
+        )
+        // Use the exact same shadow as the tab bar
+        .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 5)
+        .onAppear {
+            // Animate the timer bar over 5 seconds
+            withAnimation(.linear(duration: 5.0)) {
+                timerWidth = .infinity
             }
         }
     }
