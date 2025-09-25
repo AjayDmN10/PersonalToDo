@@ -1,24 +1,19 @@
 import SwiftUI
 import CoreData
-import Charts // Import the native Charts framework
+import Charts
 
 struct HomeView: View {
     @AppStorage("username") private var storedUsername = ""
     @Binding var selectedTab: ContentView.Tab
 
-    // --- DATA FETCH REQUESTS ---
     @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \TaskItem.priority, ascending: false), NSSortDescriptor(keyPath: \TaskItem.dueDate, ascending: true)])
     private var allTasks: FetchedResults<TaskItem>
-
     @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \Transaction.date, ascending: false)])
     private var transactions: FetchedResults<Transaction>
-
     @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \Note.timestamp, ascending: false)])
     private var notes: FetchedResults<Note>
     
-    // --- COMPUTED PROPERTIES FOR THE DASHBOARD ---
-    
-    // Greeting Logic
+    // --- COMPUTED PROPERTIES ---
     private var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
         switch hour {
@@ -37,7 +32,6 @@ struct HomeView: View {
         }
     }
     
-    // Financial Data Logic
     private var balance: Double {
         let income = transactions.filter { $0.type == "Income" }.reduce(0) { $0 + $1.amount }
         let expense = transactions.filter { $0.type == "Expense" }.reduce(0) { $0 + $1.amount }
@@ -48,60 +42,53 @@ struct HomeView: View {
         let calendar = Calendar.current
         let currentMonth = calendar.component(.month, from: Date())
         let currentYear = calendar.component(.year, from: Date())
-
         let monthlyExpenses = transactions.filter {
             guard let date = $0.date, $0.type == "Expense" else { return false }
             let month = calendar.component(.month, from: date)
             let year = calendar.component(.year, from: date)
             return month == currentMonth && year == currentYear
         }
-        
         let groupedByDay = Dictionary(grouping: monthlyExpenses) { expense -> Date in
             return calendar.startOfDay(for: expense.date!)
         }
-        
         return groupedByDay.map { (day, transactions) in
             let total = transactions.reduce(0) { $0 + $1.amount }
             return DailyExpense(day: day, amount: total)
         }.sorted(by: { $0.day < $1.day })
     }
 
-    // Task Progress Logic
     private var todaysTasks: [TaskItem] {
         allTasks.filter { Calendar.current.isDateInToday($0.dueDate ?? Date.distantPast) }
     }
     
     private var taskCompletionProgress: Double {
-        guard !todaysTasks.isEmpty else { return 1.0 } // Show 100% if no tasks
+        guard !todaysTasks.isEmpty else { return 1.0 }
         let completedTasks = todaysTasks.filter { $0.isCompleted }.count
         return Double(completedTasks) / Double(todaysTasks.count)
     }
     
-    // Recent Note Logic
     private var recentNote: Note? {
         notes.first
     }
     
     // --- VIEW BODY ---
-    
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 25) {
-                
-                // --- REFINED GREETING HEADER ---
-                HStack(spacing: 5) {
-                    Text("\(greeting),")
-                    Text(storedUsername.isEmpty ? "User" : storedUsername)
-                        .fontWeight(.bold)
-                    Text(greetingEmoji)
-                    Spacer() // Pushes the greeting to the left
-                }
-                .font(.title2) // Use the default, smaller font
-                .lineLimit(1) // Ensure it stays on a single line
-                .minimumScaleFactor(0.8) // Allow it to shrink if the name is too long
-                .padding(.horizontal)
+                    VStack(alignment: .leading, spacing: 25) {
+                        
+                        // --- REFINED GREETING HEADER ---
+                        HStack(spacing: 5) {
+                            Text("\(greeting),")
+                            Text(storedUsername.isEmpty ? "User" : storedUsername)
+                                .fontWeight(.bold)
+                            Text(greetingEmoji)
+                            Spacer() // Pushes the greeting to the left
+                        }
+                        .font(.title2) // Use the default, smaller font
+                        .lineLimit(1) // Ensure it stays on a single line
+                        .minimumScaleFactor(0.8) // Allow it to shrink if the name is too long
+                        .padding(.horizontal)
 
-                // --- FINANCIAL SUMMARY CARD ---
                 DashboardCard(
                     title: "Financial Summary",
                     iconName: "dollarsign.circle.fill",
@@ -143,7 +130,6 @@ struct HomeView: View {
                 }
                 .padding(.horizontal)
 
-                // --- TODAY'S PROGRESS CARD ---
                 DashboardCard(
                     title: "Today's Progress",
                     iconName: "checkmark.circle.fill",
@@ -165,7 +151,9 @@ struct HomeView: View {
                             }
                             .frame(height: 12)
                         }
+                        
                         Divider().padding(.vertical, 5)
+
                         if todaysTasks.isEmpty {
                             Text("You're all caught up for today!")
                                 .font(.subheadline)
@@ -173,7 +161,7 @@ struct HomeView: View {
                                 .frame(maxWidth: .infinity, alignment: .center)
                         } else {
                             VStack(alignment: .leading) {
-                                ForEach(todaysTasks.prefix(3)) { task in
+                                ForEach(todaysTasks.prefix(3), id: \.id) { task in
                                     HStack {
                                         Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
                                             .foregroundColor(task.isCompleted ? .green : .blue)
@@ -182,7 +170,7 @@ struct HomeView: View {
                                             .foregroundColor(.primary)
                                         Spacer()
                                         Circle()
-                                            .fill(TaskPriority(rawValue: Int16(task.priority))?.color ?? .gray)
+                                            .fill(TaskPriority(rawValue: task.priority)?.color ?? .gray)
                                             .frame(width: 8, height: 8)
                                     }
                                     .padding(.bottom, 5)
@@ -193,7 +181,6 @@ struct HomeView: View {
                 }
                 .padding(.horizontal)
 
-                // --- RECENT NOTE CARD ---
                 DashboardCard(
                     title: "Recent Note",
                     iconName: "note.text",
@@ -218,7 +205,6 @@ struct HomeView: View {
                     }
                 }
                 .padding(.horizontal)
-
             }
             .padding(.top, 20)
         }

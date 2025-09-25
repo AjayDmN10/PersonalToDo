@@ -34,7 +34,6 @@ struct TasksView: View {
         let now = Date()
         let startOfToday = calendar.startOfDay(for: now)
         
-        // Filter out completed tasks first
         let tasksToFilter = incompleteTasks
 
         switch dateCategory {
@@ -49,12 +48,10 @@ struct TasksView: View {
                 return calendar.isDateInTomorrow(dueDate)
             }
         case .nextSevenDays:
-            // The range should start from the day AFTER tomorrow.
             guard let dayAfterTomorrow = calendar.date(byAdding: .day, value: 2, to: startOfToday),
                   let endOfWeek = calendar.date(byAdding: .day, value: 8, to: startOfToday) else { return [] }
             return tasksToFilter.filter {
                 guard let dueDate = $0.dueDate else { return false }
-                // The due date must be on or after the day after tomorrow, but before the end of the 7-day window.
                 return dueDate >= dayAfterTomorrow && dueDate < endOfWeek
             }
         case .upcoming:
@@ -78,7 +75,7 @@ struct TasksView: View {
                     let categoryTasks = tasks(for: category)
                     if !categoryTasks.isEmpty {
                         Section(header: Text(category.rawValue)) {
-                            ForEach(categoryTasks) { task in
+                            ForEach(categoryTasks, id: \.id) { task in
                                 TaskRow(task: task, onToggle: { toggleComplete(task) }, onSelect: {
                                     selectedTask = task
                                     showingEditor = true
@@ -94,7 +91,7 @@ struct TasksView: View {
                 // A separate, collapsible section for completed tasks
                 if !completedTasks.isEmpty {
                     DisclosureGroup("Completed (\(completedTasks.count))") {
-                        ForEach(completedTasks) { task in
+                        ForEach(completedTasks, id: \.id) { task in
                              TaskRow(task: task, onToggle: { toggleComplete(task) }, onSelect: {
                                 selectedTask = task
                                 showingEditor = true
@@ -132,7 +129,6 @@ struct TasksView: View {
         HapticManager.instance.impact(style: .light)
         withAnimation {
             offsets.map { collection[$0] }.forEach { task in
-                // Cancel the notification before deleting the task
                 NotificationManager.instance.cancelNotification(for: task)
                 viewContext.delete(task)
             }
@@ -143,12 +139,9 @@ struct TasksView: View {
     private func toggleComplete(_ task: TaskItem) {
         HapticManager.instance.impact(style: .light)
         task.isCompleted.toggle()
-        
-        // If a task is marked complete, cancel its notification
         if task.isCompleted {
             NotificationManager.instance.cancelNotification(for: task)
         }
-        
         saveContext()
     }
 
@@ -206,7 +199,7 @@ struct TaskRow: View {
                     Spacer()
                     if !task.isCompleted {
                         Circle()
-                            .fill(TaskPriority(rawValue: Int16(task.priority))?.color ?? .clear)
+                            .fill(TaskPriority(rawValue: task.priority)?.color ?? .clear)
                             .frame(width: 12, height: 12)
                     }
                 }
