@@ -62,7 +62,7 @@ struct ContentView: View {
 }
 
 
-// The CustomTabBar view remains the same
+// The CustomTabBar view remains exactly the same as the one you provided
 struct CustomTabBar: View {
     @Binding var selectedTab: ContentView.Tab
     @Namespace private var animationNamespace
