@@ -22,7 +22,7 @@ class NotificationManager {
         guard let taskId = task.id, let taskTitle = task.title, let dueDate = task.dueDate else { return }
         
         let content = UNMutableNotificationContent()
-        content.title = "Task Reminder!"
+        content.title = "Reminder!"
         content.subtitle = taskTitle
         content.sound = .default
         content.badge = 1 // This sets the badge when the notification arrives
