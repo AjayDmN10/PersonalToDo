@@ -3,6 +3,7 @@ import CoreData
 
 struct FinanceView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    @EnvironmentObject var undoManager: UndoManager
 
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(keyPath: \Transaction.date, ascending: false)],
@@ -128,12 +129,14 @@ struct FinanceView: View {
     }
     
     private func deleteTransactions(offsets: IndexSet) {
-        let transactionsToDelete = offsets.map { filteredTransactions[$0] }
-        withAnimation {
-            transactionsToDelete.forEach(viewContext.delete)
-            do { try viewContext.save() } catch { print(error.localizedDescription) }
+            let transactionsToDelete = offsets.map { filteredTransactions[$0] }
+            withAnimation {
+                transactionsToDelete.forEach { transaction in
+                    // Instead of deleting, pass the transaction to the undo manager
+                    undoManager.itemDeleted(transaction)
+                }
+            }
         }
-    }
 }
 
 // --- HELPER VIEWS ---
@@ -292,6 +295,7 @@ struct AddTransactionView: View {
 struct FinanceView_Previews: PreviewProvider {
     static var previews: some View {
         FinanceView()
+            .environmentObject(UndoManager())
             .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
     }
 }

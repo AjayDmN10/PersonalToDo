@@ -3,10 +3,13 @@ import SwiftUI
 struct ContentView: View {
     @AppStorage("username") private var storedUsername = ""
     
-    // The selectedTab is now the source of truth for the entire view
+    // The selectedTab is the source of truth for the entire view
     @State private var selectedTab: Tab = .home
     
-    // Enum for tabs, now including Home
+    // Create an instance of our UndoManager
+    @StateObject private var undoManager = UndoManager()
+    
+    // Enum for tabs with the filled icons you prefer
     enum Tab: String, CaseIterable {
         case home = "house.fill"
         case notes = "note.text"
@@ -34,17 +37,26 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // New Custom Floating Tab Bar
+            // Your preferred Custom Floating Tab Bar
             CustomTabBar(selectedTab: $selectedTab)
                 .padding(.horizontal)
                 .padding(.bottom, 8)
+            
+            // --- UNDO TOAST OVERLAY ---
+            if undoManager.isShowingToast {
+                UndoToastView(isShowing: $undoManager.isShowingToast) {
+                    undoManager.undo()
+                }
+            }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        // Make the UndoManager available to all child views
+        .environmentObject(undoManager)
     }
 }
 
 
-// --- The New Custom Tab Bar View ---
+// --- The Custom Tab Bar View from the file you provided ---
 struct CustomTabBar: View {
     @Binding var selectedTab: ContentView.Tab
     @Namespace private var animationNamespace
@@ -64,7 +76,7 @@ struct CustomTabBar: View {
                             .font(.title2)
                             .frame(maxWidth: .infinity)
                         
-                        // The animated indicator
+                        // The animated dot indicator
                         if selectedTab == tab {
                             Circle()
                                 .frame(width: 6, height: 6)

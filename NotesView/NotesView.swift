@@ -3,8 +3,9 @@ import CoreData
 
 struct NotesView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    // Get the UndoManager from the environment
+    @EnvironmentObject var undoManager: UndoManager
 
-    // Fetch all notes, sorted by timestamp
     @FetchRequest(
         entity: Note.entity(),
         sortDescriptors: [NSSortDescriptor(keyPath: \Note.timestamp, ascending: false)]
@@ -12,7 +13,6 @@ struct NotesView: View {
 
     @State private var showingEditor = false
     
-    // Helper function to filter notes for a specific category
     private func notesForCategory(_ category: NoteCategory) -> [Note] {
         return allNotes.filter { $0.category == category.rawValue }
     }
@@ -21,10 +21,12 @@ struct NotesView: View {
         NavigationView {
             List {
                 ForEach(NoteCategory.allCases) { category in
+                    // --- THIS IS THE FIX ---
+                    // Pass the undoManager to the destination view
                     NavigationLink(destination: NoteCategoryListView(
                         category: category,
                         notes: notesForCategory(category)
-                    )) {
+                    ).environmentObject(undoManager)) { // <-- Add this line
                         HStack(spacing: 15) {
                             Text(category.emoji)
                                 .font(.title)
@@ -51,7 +53,6 @@ struct NotesView: View {
                 }
             }
             .sheet(isPresented: $showingEditor) {
-                // When creating a new note, selectedNote is nil
                 NoteEditorView(note: .constant(nil))
                     .environment(\.managedObjectContext, viewContext)
             }

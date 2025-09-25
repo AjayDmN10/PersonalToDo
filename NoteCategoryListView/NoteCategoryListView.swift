@@ -6,6 +6,7 @@ struct NoteCategoryListView: View {
     let notes: [Note]
     
     @Environment(\.managedObjectContext) private var viewContext
+    @EnvironmentObject var undoManager: UndoManager
     @State private var selectedNote: Note?
     @State private var showingEditor = false
 
@@ -48,13 +49,12 @@ struct NoteCategoryListView: View {
     }
     
     private func deleteNotes(offsets: IndexSet) {
-        withAnimation {
-            offsets.map { notes[$0] }.forEach(viewContext.delete)
-            do {
-                try viewContext.save()
-            } catch {
-                print("Failed to delete note: \(error)")
+            withAnimation {
+                offsets.map { notes[$0] }.forEach { note in
+                    // --- USE ENVIRONMENT OBJECT UNDO MANAGER ---
+                    // Call the method on the custom UndoManager environment object.
+                    undoManager.itemDeleted(note)
+                }
             }
         }
-    }
 }
