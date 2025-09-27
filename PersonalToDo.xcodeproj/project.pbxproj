@@ -12,6 +12,7 @@
 		96184BF92E82F4C900156638 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96184BF82E82F4BA00156638 /* ShareSheet.swift */; };
 		964E93F42E883AD7004BB64A /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964E93F32E883A91004BB64A /* DocumentPicker.swift */; };
 		964E93F52E883ADE004BB64A /* DataImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964E93F12E883A65004BB64A /* DataImporter.swift */; };
+		964E93FA2E884028004BB64A /* SuccessPopupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964E93F92E883D53004BB64A /* SuccessPopupView.swift */; };
 		9663910E2E80359900EDCCCF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9663910D2E80357A00EDCCCF /* LoginView.swift */; };
 		966391112E8035E600EDCCCF /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391102E8035CF00EDCCCF /* MainTabView.swift */; };
 		966391182E8036C400EDCCCF /* FinanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391172E8036B000EDCCCF /* FinanceView.swift */; };
@@ -59,6 +60,7 @@
 		96184BF82E82F4BA00156638 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
 		964E93F12E883A65004BB64A /* DataImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataImporter.swift; sourceTree = "<group>"; };
 		964E93F32E883A91004BB64A /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
+		964E93F92E883D53004BB64A /* SuccessPopupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuccessPopupView.swift; sourceTree = "<group>"; };
 		966390D82E8026F800EDCCCF /* PersonalToDo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PersonalToDo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		966390EC2E8026F900EDCCCF /* PersonalToDoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PersonalToDoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		966390F62E8026F900EDCCCF /* PersonalToDoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PersonalToDoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -177,9 +179,18 @@
 			path = DocumentPicker;
 			sourceTree = "<group>";
 		};
+		964E93F62E883D34004BB64A /* SuccessPopupView */ = {
+			isa = PBXGroup;
+			children = (
+				964E93F92E883D53004BB64A /* SuccessPopupView.swift */,
+			);
+			path = SuccessPopupView;
+			sourceTree = "<group>";
+		};
 		966390CF2E8026F800EDCCCF = {
 			isa = PBXGroup;
 			children = (
+				964E93F62E883D34004BB64A /* SuccessPopupView */,
 				964E93F22E883A7C004BB64A /* DocumentPicker */,
 				964E93F02E883A51004BB64A /* DataImporter */,
 				969E29742E85BF6900AFC42B /* UndoManager */,
@@ -586,6 +597,7 @@
 				96D25F582E85563900CAAB89 /* NotificationManager.swift in Sources */,
 				969E29732E85BF4C00AFC42B /* UndoToastView.swift in Sources */,
 				9669843A2E846D4000311596 /* NoteCategoryListView.swift in Sources */,
+				964E93FA2E884028004BB64A /* SuccessPopupView.swift in Sources */,
 				966984242E84564800311596 /* TaskPriority.swift in Sources */,
 				966984252E84564800311596 /* TransactionCategory.swift in Sources */,
 				9669EAAA2E8078F100CF0CEC /* TransactionEditorView.swift in Sources */,

@@ -31,5 +31,9 @@ struct DocumentPicker: UIViewControllerRepresentable {
             parent.onPick(url)
             parent.dismiss()
         }
+        
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            parent.dismiss()
+        }
     }
 }
