@@ -2,14 +2,32 @@ import SwiftUI
 import CoreData
 
 struct NoteCategoryListView: View {
-    // This view is now more generic to show any list of notes
+    // This view now has its own FetchRequest, which is the key to real-time updates.
+    @FetchRequest private var notes: FetchedResults<Note>
+    
     let title: String
-    let notes: [Note]
     
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var undoManager: UndoManager
+    
+    // State for presenting sheets
     @State private var selectedNote: Note?
     @State private var showingEditor = false
+    @State private var itemToShare: ShareableNote?
+
+    // Custom initializer to set up the dynamic fetch request based on the predicate
+    init(title: String, predicate: NSPredicate) {
+        self.title = title
+        _notes = FetchRequest(
+            entity: Note.entity(),
+            sortDescriptors: [
+                NSSortDescriptor(keyPath: \Note.isStarred, ascending: false),
+                NSSortDescriptor(keyPath: \Note.timestamp, ascending: false)
+            ],
+            predicate: predicate,
+            animation: .default
+        )
+    }
 
     var body: some View {
         if notes.isEmpty {
@@ -22,29 +40,23 @@ struct NoteCategoryListView: View {
         } else {
             List {
                 ForEach(notes) { note in
-                    Button(action: {
-                        selectedNote = note
-                        showingEditor = true
-                    }) {
+                    VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            // --- NEW: Show a star if the note is starred ---
                             if note.isStarred {
                                 Image(systemName: "star.fill")
                                     .foregroundColor(.yellow)
-                            }
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(note.title ?? "Untitled")
                                     .font(.headline)
-                                    .foregroundColor(.primary)
-                                Text(note.content ?? "")
-                                    .font(.subheadline)
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(2)
                             }
+                            Text(note.title ?? "Untitled")
+                                .font(.headline)
+                                .foregroundColor(.primary)
                         }
-                        .padding(.vertical, 5)
+                        Text(note.content ?? "")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .lineLimit(2)
                     }
-                    // --- NEW: Add the swipe-to-star gesture ---
+                    .padding(.vertical, 5)
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
                         Button {
                             toggleStar(for: note)
@@ -53,8 +65,16 @@ struct NoteCategoryListView: View {
                         }
                         .tint(note.isStarred ? .gray : .yellow)
                     }
+                    .contextMenu {
+                        // Context menu buttons remain the same
+                        Button { toggleStar(for: note) } label: { Label(note.isStarred ? "Unstar" : "Star", systemImage: "star.fill") }
+                        Button { selectedNote = note; showingEditor = true } label: { Label("Edit", systemImage: "pencil") }
+                        Button { shareNote(note) } label: { Label("Share", systemImage: "square.and.arrow.up") }
+                        Divider()
+                        Button(role: .destructive) { deleteNote(note) } label: { Label("Delete", systemImage: "trash") }
+                    }
                 }
-                .onDelete(perform: deleteNotes)
+                .onDelete(perform: deleteNotesWithSwipe)
             }
             .listStyle(.insetGrouped)
             .navigationTitle(title)
@@ -62,23 +82,51 @@ struct NoteCategoryListView: View {
                 NoteEditorView(note: $selectedNote)
                     .environment(\.managedObjectContext, viewContext)
             }
+            .sheet(item: $itemToShare) { shareable in
+                ShareSheet(activityItems: [shareable.text])
+            }
         }
     }
+    
+    // --- HELPER FUNCTIONS ---
     
     private func toggleStar(for note: Note) {
         note.isStarred.toggle()
-        do {
-            try viewContext.save()
-        } catch {
-            print("Failed to star note: \(error)")
+        saveContext()
+    }
+    
+    private func shareNote(_ note: Note) {
+        let title = note.title ?? "Untitled Note"
+        let content = note.content ?? ""
+        let shareText = "\(title)\n\n\(content)"
+        self.itemToShare = ShareableNote(text: shareText)
+    }
+    
+    private func deleteNote(_ note: Note) {
+        withAnimation {
+            undoManager.itemDeleted(note)
         }
     }
     
-    private func deleteNotes(offsets: IndexSet) {
+    private func deleteNotesWithSwipe(offsets: IndexSet) {
         withAnimation {
             offsets.map { notes[$0] }.forEach { note in
                 undoManager.itemDeleted(note)
             }
         }
     }
+    
+    private func saveContext() {
+        do {
+            try viewContext.save()
+        } catch {
+            print("Failed to save context: \(error)")
+        }
+    }
+}
+
+// ShareableNote struct needs to be in this file if not declared globally
+struct ShareableNote: Identifiable {
+    let id = UUID()
+    let text: String
 }

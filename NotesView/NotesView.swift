@@ -5,35 +5,32 @@ struct NotesView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var undoManager: UndoManager
 
+    // This fetch request remains to get the counts for the category list
     @FetchRequest(
         entity: Note.entity(),
-        sortDescriptors: [
-            // Sort by starred status first, then by date
-            NSSortDescriptor(keyPath: \Note.isStarred, ascending: false),
-            NSSortDescriptor(keyPath: \Note.timestamp, ascending: false)
-        ]
+        sortDescriptors: []
     ) private var allNotes: FetchedResults<Note>
 
     @State private var showingEditor = false
     
-    // Helper function to filter notes for a specific category
-    private func notesForCategory(_ category: NoteCategory) -> [Note] {
-        return allNotes.filter { $0.category == category.rawValue }
+    // Helper function to get the count of notes for a specific category
+    private func noteCount(for category: NoteCategory) -> Int {
+        return allNotes.filter { $0.category == category.rawValue }.count
     }
     
-    // --- NEW: Helper function to get all starred notes ---
-    private var starredNotes: [Note] {
-        return allNotes.filter { $0.isStarred }
+    // Helper function to get the count of all starred notes
+    private var starredNoteCount: Int {
+        return allNotes.filter { $0.isStarred }.count
     }
 
     var body: some View {
         NavigationView {
             List {
-                // --- NEW: A dedicated section for starred notes ---
+                // --- STARRED SECTION (NOW PASSES A PREDICATE) ---
                 Section {
                     NavigationLink(destination: NoteCategoryListView(
                         title: "Starred Notes",
-                        notes: starredNotes
+                        predicate: NSPredicate(format: "isStarred == YES")
                     ).environmentObject(undoManager)) {
                         HStack(spacing: 15) {
                             Text("⭐️")
@@ -41,7 +38,7 @@ struct NotesView: View {
                             VStack(alignment: .leading) {
                                 Text("Starred")
                                     .font(.headline)
-                                Text("\(starredNotes.count) notes")
+                                Text("\(starredNoteCount) notes")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
@@ -50,12 +47,12 @@ struct NotesView: View {
                     }
                 }
 
-                // Section for all other categories
+                // --- CATEGORIES SECTION (NOW PASSES A PREDICATE) ---
                 Section(header: Text("Categories")) {
                     ForEach(NoteCategory.allCases) { category in
                         NavigationLink(destination: NoteCategoryListView(
                             title: category.rawValue,
-                            notes: notesForCategory(category)
+                            predicate: NSPredicate(format: "category == %@", category.rawValue)
                         ).environmentObject(undoManager)) {
                             HStack(spacing: 15) {
                                 Text(category.emoji)
@@ -64,7 +61,7 @@ struct NotesView: View {
                                 VStack(alignment: .leading) {
                                     Text(category.rawValue)
                                         .font(.headline)
-                                    Text("\(notesForCategory(category).count) notes")
+                                    Text("\(noteCount(for: category)) notes")
                                         .font(.caption)
                                         .foregroundColor(.secondary)
                                 }
