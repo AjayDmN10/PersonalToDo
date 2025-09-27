@@ -2,7 +2,7 @@ import SwiftUI
 import CoreData
 
 struct NoteCategoryListView: View {
-    // This view now has its own FetchRequest, which is the key to real-time updates.
+    // This view has its own FetchRequest for real-time updates.
     @FetchRequest private var notes: FetchedResults<Note>
     
     let title: String
@@ -15,7 +15,7 @@ struct NoteCategoryListView: View {
     @State private var showingEditor = false
     @State private var itemToShare: ShareableNote?
 
-    // Custom initializer to set up the dynamic fetch request based on the predicate
+    // Custom initializer to set up the dynamic fetch request
     init(title: String, predicate: NSPredicate) {
         self.title = title
         _notes = FetchRequest(
@@ -57,6 +57,13 @@ struct NoteCategoryListView: View {
                             .lineLimit(2)
                     }
                     .padding(.vertical, 5)
+                    // --- THE FIX: MAKE THE ENTIRE ROW TAPPABLE ---
+                    .contentShape(Rectangle()) // Expands the tappable area
+                    .onTapGesture {
+                        // This is the primary action: edit the note
+                        selectedNote = note
+                        showingEditor = true
+                    }
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
                         Button {
                             toggleStar(for: note)
@@ -66,8 +73,8 @@ struct NoteCategoryListView: View {
                         .tint(note.isStarred ? .gray : .yellow)
                     }
                     .contextMenu {
-                        // Context menu buttons remain the same
-                        Button { toggleStar(for: note) } label: { Label(note.isStarred ? "Unstar" : "Star", systemImage: "star.fill") }
+                        // The long-press context menu remains for secondary actions
+                        Button { toggleStar(for: note) } label: { Label(note.isStarred ? "Unstar" : "Star", systemImage: note.isStarred ? "star.slash.fill" : "star.fill") }
                         Button { selectedNote = note; showingEditor = true } label: { Label("Edit", systemImage: "pencil") }
                         Button { shareNote(note) } label: { Label("Share", systemImage: "square.and.arrow.up") }
                         Divider()
