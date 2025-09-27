@@ -1,8 +1,9 @@
 import SwiftUI
-import CoreData // This was the missing import
+import CoreData
 
 struct NoteCategoryListView: View {
-    let category: NoteCategory
+    // This view is now more generic to show any list of notes
+    let title: String
     let notes: [Note]
     
     @Environment(\.managedObjectContext) private var viewContext
@@ -14,10 +15,10 @@ struct NoteCategoryListView: View {
         if notes.isEmpty {
             EmptyStateView(
                 systemImageName: "doc.text.magnifyingglass",
-                title: "No Notes in \(category.rawValue)",
+                title: "No Notes in \(title)",
                 message: "Tap the + in the main notes screen to add one!"
             )
-            .navigationTitle(category.rawValue)
+            .navigationTitle(title)
         } else {
             List {
                 ForEach(notes) { note in
@@ -25,22 +26,38 @@ struct NoteCategoryListView: View {
                         selectedNote = note
                         showingEditor = true
                     }) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(note.title ?? "Untitled")
-                                .font(.headline)
-                                .foregroundColor(.primary)
-                            Text(note.content ?? "")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                                .lineLimit(2)
+                        HStack {
+                            // --- NEW: Show a star if the note is starred ---
+                            if note.isStarred {
+                                Image(systemName: "star.fill")
+                                    .foregroundColor(.yellow)
+                            }
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(note.title ?? "Untitled")
+                                    .font(.headline)
+                                    .foregroundColor(.primary)
+                                Text(note.content ?? "")
+                                    .font(.subheadline)
+                                    .foregroundColor(.secondary)
+                                    .lineLimit(2)
+                            }
                         }
                         .padding(.vertical, 5)
+                    }
+                    // --- NEW: Add the swipe-to-star gesture ---
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button {
+                            toggleStar(for: note)
+                        } label: {
+                            Label(note.isStarred ? "Unstar" : "Star", systemImage: note.isStarred ? "star.slash.fill" : "star.fill")
+                        }
+                        .tint(note.isStarred ? .gray : .yellow)
                     }
                 }
                 .onDelete(perform: deleteNotes)
             }
             .listStyle(.insetGrouped)
-            .navigationTitle(category.rawValue)
+            .navigationTitle(title)
             .sheet(isPresented: $showingEditor) {
                 NoteEditorView(note: $selectedNote)
                     .environment(\.managedObjectContext, viewContext)
@@ -48,13 +65,20 @@ struct NoteCategoryListView: View {
         }
     }
     
+    private func toggleStar(for note: Note) {
+        note.isStarred.toggle()
+        do {
+            try viewContext.save()
+        } catch {
+            print("Failed to star note: \(error)")
+        }
+    }
+    
     private func deleteNotes(offsets: IndexSet) {
-            withAnimation {
-                offsets.map { notes[$0] }.forEach { note in
-                    // --- USE ENVIRONMENT OBJECT UNDO MANAGER ---
-                    // Call the method on the custom UndoManager environment object.
-                    undoManager.itemDeleted(note)
-                }
+        withAnimation {
+            offsets.map { notes[$0] }.forEach { note in
+                undoManager.itemDeleted(note)
             }
         }
+    }
 }
