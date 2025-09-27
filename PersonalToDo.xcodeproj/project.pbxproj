@@ -10,6 +10,8 @@
 		9608F61F2E8415640017FE92 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D00C252E8130E100E76D3D /* HomeView.swift */; };
 		96184BF62E82F49600156638 /* DataExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96184BF52E82F47100156638 /* DataExporter.swift */; };
 		96184BF92E82F4C900156638 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96184BF82E82F4BA00156638 /* ShareSheet.swift */; };
+		964E93F42E883AD7004BB64A /* DocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964E93F32E883A91004BB64A /* DocumentPicker.swift */; };
+		964E93F52E883ADE004BB64A /* DataImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 964E93F12E883A65004BB64A /* DataImporter.swift */; };
 		9663910E2E80359900EDCCCF /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9663910D2E80357A00EDCCCF /* LoginView.swift */; };
 		966391112E8035E600EDCCCF /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391102E8035CF00EDCCCF /* MainTabView.swift */; };
 		966391182E8036C400EDCCCF /* FinanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 966391172E8036B000EDCCCF /* FinanceView.swift */; };
@@ -55,6 +57,8 @@
 /* Begin PBXFileReference section */
 		96184BF52E82F47100156638 /* DataExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataExporter.swift; sourceTree = "<group>"; };
 		96184BF82E82F4BA00156638 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
+		964E93F12E883A65004BB64A /* DataImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataImporter.swift; sourceTree = "<group>"; };
+		964E93F32E883A91004BB64A /* DocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPicker.swift; sourceTree = "<group>"; };
 		966390D82E8026F800EDCCCF /* PersonalToDo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PersonalToDo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		966390EC2E8026F900EDCCCF /* PersonalToDoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PersonalToDoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		966390F62E8026F900EDCCCF /* PersonalToDoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PersonalToDoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -157,9 +161,27 @@
 			path = Sharesheet;
 			sourceTree = "<group>";
 		};
+		964E93F02E883A51004BB64A /* DataImporter */ = {
+			isa = PBXGroup;
+			children = (
+				964E93F12E883A65004BB64A /* DataImporter.swift */,
+			);
+			path = DataImporter;
+			sourceTree = "<group>";
+		};
+		964E93F22E883A7C004BB64A /* DocumentPicker */ = {
+			isa = PBXGroup;
+			children = (
+				964E93F32E883A91004BB64A /* DocumentPicker.swift */,
+			);
+			path = DocumentPicker;
+			sourceTree = "<group>";
+		};
 		966390CF2E8026F800EDCCCF = {
 			isa = PBXGroup;
 			children = (
+				964E93F22E883A7C004BB64A /* DocumentPicker */,
+				964E93F02E883A51004BB64A /* DataImporter */,
 				969E29742E85BF6900AFC42B /* UndoManager */,
 				969E29712E85BEDD00AFC42B /* UndoToastView */,
 				96D25F592E8557C800CAAB89 /* TaskItem+CoreDataClass */,
@@ -549,6 +571,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				96184BF62E82F49600156638 /* DataExporter.swift in Sources */,
+				964E93F42E883AD7004BB64A /* DocumentPicker.swift in Sources */,
 				9669EAAE2E807A2400CF0CEC /* NoteEditorView.swift in Sources */,
 				9669EAB12E807C5200CF0CEC /* Note+CoreDataProperties.swift in Sources */,
 				9669842F2E845C0500311596 /* MonthlyDetailView.swift in Sources */,
@@ -568,6 +591,7 @@
 				9669EAAA2E8078F100CF0CEC /* TransactionEditorView.swift in Sources */,
 				96D25F5B2E85582A00CAAB89 /* TaskItem+CoreDataClass.swift in Sources */,
 				9663910E2E80359900EDCCCF /* LoginView.swift in Sources */,
+				964E93F52E883ADE004BB64A /* DataImporter.swift in Sources */,
 				9669EAB62E80803800CF0CEC /* TaskEditorView.swift in Sources */,
 				9663911D2E80370E00EDCCCF /* SettingsView.swift in Sources */,
 				966391112E8035E600EDCCCF /* MainTabView.swift in Sources */,

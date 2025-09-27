@@ -13,6 +13,9 @@ struct SettingsView: View {
     // State for the share sheet
     @State private var shareableURL: ShareableURL?
 
+    // State to control the document picker
+    @State private var showingDocumentPicker = false
+
     // Connect to the same AppStorage variable to control the theme
     @AppStorage("isDarkMode") private var isDarkMode = false
 
@@ -63,14 +66,30 @@ struct SettingsView: View {
                 .padding(.horizontal)
 
 
-                // ... (Data Management Card remains the same)
+                // --- DATA MANAGEMENT CARD (WITH IMPORT BUTTON) ---
                 VStack(alignment: .leading) {
                     Text("Data Management")
                         .font(.headline)
                         .padding([.top, .leading, .trailing])
+                    
+                    // Export Data Button
                     Button(action: { exportData() }) {
                         HStack {
-                            Label("Export Data", systemImage: "arrow.triangle.2.circlepath")
+                            Label("Export Data", systemImage: "arrow.up.doc")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                        }
+                        .foregroundColor(.primary)
+                        .padding()
+                        .background(Color(.systemGray6))
+                        .cornerRadius(12)
+                    }
+                    .padding(.horizontal)
+
+                    // Import Data Button
+                    Button(action: { showingDocumentPicker = true }) {
+                        HStack {
+                            Label("Import Data", systemImage: "arrow.down.doc")
                             Spacer()
                             Image(systemName: "chevron.right")
                         }
@@ -94,6 +113,12 @@ struct SettingsView: View {
             .background(Color(.systemBackground).ignoresSafeArea())
             .sheet(item: $shareableURL) { item in
                 ShareSheet(activityItems: [item.url])
+            }
+            .sheet(isPresented: $showingDocumentPicker) {
+                DocumentPicker { url in
+                    let importer = DataImporter()
+                    importer.importData(from: url, context: viewContext)
+                }
             }
         }
     }
