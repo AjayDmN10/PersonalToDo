@@ -84,9 +84,9 @@ struct HomeView: View {
                             Text(greetingEmoji)
                             Spacer() // Pushes the greeting to the left
                         }
-                        .font(.title2) // Use the default, smaller font
-                        .lineLimit(1) // Ensure it stays on a single line
-                        .minimumScaleFactor(0.8) // Allow it to shrink if the name is too long
+                        .font(.custom("South Brittany", size: 30)) // <-- MODIFIED LINE
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .padding(.horizontal)
 
                 DashboardCard(

@@ -27,6 +27,15 @@ struct PersonalToDoApp: App {
     init() {
         // Request notification permission as soon as the app initializes
         NotificationManager.instance.requestAuthorization()
+        
+        // --- DEBUGGING CODE TO FIND CUSTOM FONT NAME ---
+        // This will print all loaded font family names to the Xcode console.
+        // Look for your custom font in the output to get the exact name to use.
+        for family in UIFont.familyNames.sorted() {
+            let names = UIFont.fontNames(forFamilyName: family)
+            print("Family: \(family) Font names: \(names)")
+        }
+        // --- END DEBUGGING CODE ---
     }
 
     var body: some Scene {
