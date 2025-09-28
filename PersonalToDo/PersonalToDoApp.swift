@@ -1,8 +1,22 @@
 import SwiftUI
 import CoreData
 
+// We create an AppDelegate to respond to UIKit app lifecycle events, specifically when the app is about to terminate.
+class AppDelegate: NSObject, UIApplicationDelegate {
+    func applicationWillTerminate(_ application: UIApplication) {
+        // This function is called when the app is about to be terminated by the user (e.g., swiping up from the app switcher) or by the system.
+        // We set the 'isLoggedIn' flag in UserDefaults (which is what @AppStorage uses) to false.
+        // This ensures the user is logged out on the next launch.
+        UserDefaults.standard.set(false, forKey: "isLoggedIn")
+        print("App is terminating, logging user out.")
+    }
+}
+
 @main
 struct PersonalToDoApp: App {
+    // Use @UIApplicationDelegateAdaptor to connect our AppDelegate to the SwiftUI app lifecycle.
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+
     let persistenceController = PersistenceController.shared
     @AppStorage("isLoggedIn") var isLoggedIn = false
     @AppStorage("isDarkMode") private var isDarkMode = false
@@ -28,7 +42,7 @@ struct PersonalToDoApp: App {
             // Apply the theme to whatever view is currently shown
             .preferredColorScheme(isDarkMode ? .dark : .light)
         }
-        // Add a modifier to watch for scene changes
+        // This modifier remains the same, handling badge clearing when the app becomes active.
         .onChange(of: scenePhase) { newPhase in
             if newPhase == .active {
                 // When the user opens the app, clear the notification badge
