@@ -40,6 +40,13 @@ struct FinanceView: View {
         }
     }
     
+    // FIX: This now calculates the balance across ALL transactions.
+    private var totalBalance: Double {
+        let totalIncome = transactions.filter { $0.type == "Income" }.reduce(0) { $0 + $1.amount }
+        let totalExpense = transactions.filter { $0.type == "Expense" }.reduce(0) { $0 + $1.amount }
+        return totalIncome - totalExpense
+    }
+    
     private var monthlyIncome: Double {
         monthlyTransactions.filter { $0.type == "Income" }.reduce(0, { $0 + $1.amount })
     }
@@ -47,30 +54,61 @@ struct FinanceView: View {
         monthlyTransactions.filter { $0.type == "Expense" }.reduce(0, { $0 + $1.amount })
     }
     
+    // NEW: Groups all transactions by month to create a history list.
+    private var transactionHistory: [MonthlySummary] {
+        let calendar = Calendar.current
+        let groupedByMonth = Dictionary(grouping: transactions) { (transaction) -> Date in
+            let components = calendar.dateComponents([.year, .month], from: transaction.date ?? Date())
+            return calendar.date(from: components)!
+        }
+
+        return groupedByMonth.map { (month, transactions) in
+            MonthlySummary(month: month, transactions: transactions)
+        }.sorted { $0.month > $1.month } // Sort from most recent to oldest
+    }
+    
     // --- VIEW BODY ---
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
-                // --- INTERACTIVE MONTHLY SUMMARY CARD ---
+                // --- UPDATED INTERACTIVE SUMMARY CARD ---
                 VStack(spacing: 12) {
                     HStack {
-                        Text("This Month's Summary")
+                        Text("Financial Summary")
                             .font(.headline)
                         Spacer()
-                        // --- NEW DETAILS BUTTON ---
-                        NavigationLink(destination: MonthlyDetailView(monthlyTransactions: monthlyTransactions)) {
-                            HStack(spacing: 4) {
-                                Text("Details")
-                                Image(systemName: "chevron.right.circle.fill")
-                            }
-                            .font(.subheadline)
-                        }
                     }
                     
+                    // Stats section with corrected balance
                     HStack {
                         StatView(title: "Income", amount: monthlyIncome, color: .green)
                         StatView(title: "Expense", amount: monthlyExpense, color: .red)
-                        StatView(title: "Balance", amount: monthlyIncome - monthlyExpense, color: .blue)
+                        StatView(title: "Balance", amount: totalBalance, color: .blue)
+                    }
+                    
+                    Divider().padding(.vertical, 4)
+
+                    // Navigation links for current and previous months
+                    VStack {
+                        NavigationLink(destination: MonthlyDetailView(monthDate: Date(), monthlyTransactions: monthlyTransactions)) {
+                           HStack {
+                               Text("This Month's Breakdown")
+                               Spacer()
+                               Image(systemName: "chevron.right")
+                           }
+                           .font(.subheadline)
+                           .padding(8)
+                        }
+                        
+                        NavigationLink(destination: PreviousMonthsListView(history: transactionHistory)) {
+                           HStack {
+                               Text("Previous Months")
+                               Spacer()
+                               Image(systemName: "chevron.right")
+                           }
+                           .font(.subheadline)
+                           .padding(8)
+                        }
                     }
                 }
                 .padding()
@@ -132,12 +170,50 @@ struct FinanceView: View {
             let transactionsToDelete = offsets.map { filteredTransactions[$0] }
             withAnimation {
                 transactionsToDelete.forEach { transaction in
-                    // Instead of deleting, pass the transaction to the undo manager
                     undoManager.itemDeleted(transaction)
                 }
             }
         }
 }
+
+// --- NEW HELPER STRUCT FOR GROUPING TRANSACTIONS ---
+struct MonthlySummary: Identifiable {
+    let id = UUID()
+    let month: Date
+    let transactions: [Transaction]
+}
+
+// --- NEW VIEW TO DISPLAY THE LIST OF PREVIOUS MONTHS ---
+struct PreviousMonthsListView: View {
+    let history: [MonthlySummary]
+    
+    private var dateFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMMM yyyy"
+        return formatter
+    }
+
+    var body: some View {
+        List {
+            ForEach(history) { summary in
+                NavigationLink(destination: MonthlyDetailView(monthDate: summary.month, monthlyTransactions: summary.transactions)) {
+                    HStack {
+                        Text(dateFormatter.string(from: summary.month))
+                        Spacer()
+                        // Optional: Show a summary stat for each month in the list
+                        let income = summary.transactions.filter { $0.type == "Income" }.reduce(0) { $0 + $1.amount }
+                        let expense = summary.transactions.filter { $0.type == "Expense" }.reduce(0) { $0 + $1.amount }
+                        let balance = income - expense
+                        Text(String(format: "$%.2f", balance))
+                            .foregroundColor(balance >= 0 ? .green : .red)
+                    }
+                }
+            }
+        }
+        .navigationTitle("History")
+    }
+}
+
 
 // --- HELPER VIEWS ---
 
